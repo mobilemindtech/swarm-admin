@@ -1,19 +1,23 @@
-# Swarm ADM
+# Swarm ADM: backend
 
-A [Trails](https://github.com/mobilemindtech/trails) application.
+The [Trails](https://github.com/mobilemindtech/trails) app of Swarm ADM.
+See the [README of the project](../README.md) for setup, configuration,
+the API and deployment.
 
 ```sh
-./app.tcl dev        # http://localhost:3000, restarts when a file changes
-./app.tcl test       # the tests
-./app.tcl routes     # the routes
-./app.tcl generate scaffold Post title:string body:text
+tclp install          # dependencies into .tcl/
+./app.tcl dev         # http://localhost:5151, restarts when a file changes
+./app.tcl test        # the tests (database swarm_adm_test)
+./app.tcl routes      # the routes
 ./app.tcl help
 ```
 
-- `app/controllers`: the controllers (`IndexController` answers `/`)
-- `app/views`: the templates; `templates/main.html` is the layout
-- `app/domain`, `app/services`, `app/migrations`: models, services, tables
-- `app/i18n`: the translations (`en.yaml`, `pt-BR.yaml`)
-- `app/assets`: CSS, JS and images, at `/public/...`
-- `app/conf/application.yaml`: the configuration
-- `plugins`: plugins of the application
+- `app/conf/application.yaml`: the configuration (values from environment variables)
+- `app/domain`: models (Stack, App, AppBuild, Stat)
+- `app/services`: the services, the Docker client (`docker.tcl`, FFI) and AWS (`aws.tcl`, SigV4)
+- `app/handlers`: the API of the SPA (`api*.tcl`) and of the codebuild-app (`compat.tcl`)
+- `app/controllers`: the SPA page and the websocket of logs (`LogsController`)
+- `app/jobs`: `UpdateBuildingApps`, which refreshes running builds
+- `app/migrations`: the tables
+- `bin/`: `import-codebuild-app.tcl`, `aws-check.tcl`
+- `tests/`: tcltest suites
