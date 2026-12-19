@@ -91,7 +91,7 @@ object Drawer:
     div(
       cls := "container px-4 py-3 text-muted",
       small(
-        "Side Drawer by",
+        "Side Drawer by ",
         a(
           cls := "text-muted text-decoration-none",
           href := "http://github.com/danielflachica/",

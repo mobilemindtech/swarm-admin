@@ -1,0 +1,191 @@
+---
+# Swarm ADM. Values can use environment variables: ${NAME} or ${NAME:-default}
+
+app:
+  name: Swarm ADM
+
+log:
+  level: ${LOG_LEVEL:-info}  # debug, info, notice, warn, error
+
+web:
+  server:
+    port: ${PORT:-5151}
+    workers: ${WORKERS:-2}
+    hostname: ${HOST:-0.0.0.0}
+
+  template:
+    views: ./app/views
+    errors:
+      - {status: 404, template: 404.html}
+      - {status: '*', template: error.html}
+
+  # the SPA (Scala.js): ./public/assets/... at /public/assets/...
+  public:
+    assets:
+      - ./public
+      - ./app/assets           # error pages
+    extensions: .css,.js,.png,.jpg,.gif,.ico,.woff,.woff2,.ttf,.eot,.map
+
+  # middlewares of tfast (::tfast::middleware)
+  # the SPA loads bootstrap, jquery, popper, font-awesome and google charts
+  # from CDNs; google charts and bootstrap need inline styles
+  middlewares:
+    - request_id
+    - "security_headers csp {default-src 'self'; script-src 'self' https://maxcdn.bootstrapcdn.com https://code.jquery.com https://cdnjs.cloudflare.com https://use.fontawesome.com https://www.gstatic.com; style-src 'self' 'unsafe-inline' https://maxcdn.bootstrapcdn.com https://use.fontawesome.com https://www.gstatic.com; font-src 'self' data: https://use.fontawesome.com https://maxcdn.bootstrapcdn.com; img-src 'self' data:; connect-src 'self'; frame-ancestors 'none'; form-action 'self'; base-uri 'self'}"
+    - origin_check
+    - etag
+
+  # The SPA and the CLI send JSON (login, /api) without the CSRF token: a
+  # cross-site form cannot send JSON, and origin_check refuses POST, PUT,
+  # PATCH and DELETE coming from other sites
+  csrf:
+    exempt: [/login, /logout, /api/*]
+
+  # routes besides the controllers' (procs of app/handlers or Controller.action)
+  routes:
+    # deep links of the SPA: the same page, the SPA's router does the rest
+    - {path: "/app/*", handler: Index.index}
+    - {path: "/docker/*", handler: Index.index}
+    - {path: "/adm/*", handler: Index.index}
+    - {path: "/stats/*", handler: Index.index}
+
+    # the API of the codebuild-app (app/handlers/compat.tcl), for cloud4s
+    # and the buildspecs: /healthcheck and /env* public, /api/app/* with
+    # Basic auth (a user with role admin or cli), Bearer or the fixed token
+    - {path: /healthcheck, handler: ::compat::healthcheck}
+    - {path: /env, handler: ::compat::env_all}
+    - {path: "/env/:app_name", handler: ::compat::env_app}
+    - {path: "/env/:app_name/:field", handler: ::compat::env_field}
+    - path: /api/app
+      enter: [::compat::auth]
+      csrf: false
+      routes:
+        - {path: /list, handler: ::compat::list_apps}
+        - {path: "/info/:alias", handler: ::compat::app_info}
+        - {path: "/version/current/:alias", handler: ::compat::version_current}
+        - {path: "/version/increment/:alias", handler: ::compat::version_increment}
+        - {path: "/version/decrement/:alias", handler: ::compat::version_decrement}
+        - {path: /update/alias, methods: post, handler: ::compat::update_alias}
+        - {path: /update/codebuild-project-name, methods: post, handler: ::compat::update_project_name}
+
+    # the JSON API of the SPA (app/handlers): any user of the session or of
+    # Bearer, or the fixed token of scripts (swarm.api_token); the errors
+    # (401, 403, 404...) in the JSON of the SPA
+    - path: /api
+      roles: "*"
+      enter: [::api::token]
+      leave: [::api::json_errors]
+      routes:
+        - {path: /authenticator/enabled, handler: ::api::auth::enabled}
+        - {path: /authenticator/pair, methods: get, handler: ::api::auth::pair}
+        - {path: /authenticator/pair, methods: post, handler: ::api::auth::confirm}
+
+        - {path: /stack, methods: get, handler: ::api::stack::all}
+        - {path: /stack, methods: post, handler: ::api::stack::save}
+        - {path: /stack, methods: put, handler: ::api::stack::change}
+        - {path: /stack, methods: delete, handler: ::api::stack::delete}
+        - {path: "/stack/:id", handler: ::api::stack::get}
+
+        - {path: /aws/codebuild/app, methods: get, handler: ::api::app::all}
+        - {path: /aws/codebuild/app, methods: post, handler: ::api::app::save}
+        - {path: /aws/codebuild/app, methods: put, handler: ::api::app::change}
+        - {path: /aws/codebuild/app, methods: delete, handler: ::api::app::delete}
+        - {path: "/aws/codebuild/app/:id", handler: ::api::app::get}
+        - {path: "/aws/codebuild/app/clone/:id", handler: ::api::app::clone}
+
+        - {path: "/aws/build/list/:id", handler: ::api::build::all}
+        - {path: "/aws/build/:id", handler: ::api::build::get}
+        - {path: /aws/build, methods: delete, handler: ::api::build::delete}
+        - {path: /aws/build, methods: put, handler: ::api::build::refresh}
+        - {path: "/aws/build/start/:id", handler: ::api::build::start}
+        - {path: "/aws/build/stop/:id", handler: ::api::build::stop}
+
+        - {path: /stats, methods: get, handler: ::api::stat::all}
+        - {path: /stats, methods: post, handler: ::api::stat::save}
+        - {path: /stats, methods: put, handler: ::api::stat::change}
+        - {path: /stats, methods: delete, handler: ::api::stat::delete}
+        - {path: "/stats/:id", handler: ::api::stat::get}
+        - {path: /stats/feed, methods: post, handler: ::api::stat::feed}
+        - {path: "/stats/report/:id", handler: ::api::stat::report}
+        - {path: "/stats/line-chart/:id", handler: ::api::stat::line_chart}
+        - {path: "/stats/pie-chart/:id", handler: ::api::stat::pie_chart}
+
+        - {path: /docker/service/ls, handler: ::api::docker::service_ls}
+        - {path: "/docker/service/ps/:id", handler: ::api::docker::service_ps}
+        - {path: "/docker/service/rm/:name", handler: ::api::docker::service_rm}
+        - {path: "/docker/service/update/:name", handler: ::api::docker::service_update}
+        - {path: "/docker/service/logs/get/:name", handler: ::api::docker::service_logs}
+        - {path: "/docker/stack/deploy/:name", handler: ::api::docker::stack_deploy}
+        - {path: "/docker/stack/rm/:name", handler: ::api::docker::stack_rm}
+
+    # the file of /api/docker/service/logs/get (a link of the SPA: the cookie)
+    - {path: "/download/logs/:file", roles: "*", handler: ::api::docker::download_log}
+
+i18n:
+  default: pt-BR
+  locales: [pt-BR, en]
+  timezone: America/Sao_Paulo
+
+datasource:
+  migrations: ./app/migrations
+  dev:
+    driver: mysql
+    database: ${DB_NAME:-swarm_adm_dev}
+    host: ${DB_HOST:-127.0.0.1}
+    port: ${DB_PORT:-3306}
+    user: ${DB_USER:-root}
+    password: ${DB_PASSWORD}
+    pool_size: 4
+    auto_migrate: true
+  test:
+    driver: mysql
+    database: ${DB_TEST_NAME:-swarm_adm_test}
+    host: ${DB_HOST:-127.0.0.1}
+    port: ${DB_PORT:-3306}
+    user: ${DB_USER:-root}
+    password: ${DB_PASSWORD}
+    pool_size: 1
+  prod:
+    driver: mysql
+    database: ${DB_NAME:-swarm_adm}
+    host: ${DB_HOST:-localhost}
+    port: ${DB_PORT:-3306}
+    user: ${DB_USER:-swarm_adm}
+    password: ${DB_PASSWORD}
+    pool_size: 10
+
+session:
+  store: ${SESSION_STORE:-memory}
+
+# Users in app_user; POST /login with JSON answers {token, user, roles} and
+# sets the trails_session cookie (the websocket uses it)
+auth:
+  enabled: true
+  # signs the sessions (and the CSRF tokens); in prod AUTH_SECRET is required
+  secret: ${AUTH_SECRET:-insecure-dev-secret-swarm-adm-0123456789abcdef}
+  max_age: ${AUTH_MAX_AGE:-43200}
+  secure_cookie: ${SECURE_COOKIE:-false}
+  login: /login
+  logout: /logout
+  home: /
+  after_logout: /app/login
+  issuer: Swarm ADM
+  base_url: ${BASE_URL:-http://localhost:5151}
+  password_reset: ""
+  lockout: {attempts: 5, minutes: 15}
+
+# Settings of the application (::swarm::cfg)
+swarm:
+  # dev: the script of pagereload4s on the page of the SPA (sbt pagereloadStart)
+  livereload: ${LIVERELOAD}
+  # fixed token for scripts (Authorization: <token>, as the old backend); empty: off
+  api_token: ${API_TOKEN}
+  docker:
+    socket: ${DOCKER_SOCKET:-/var/run/docker.sock}
+    api_version: ${DOCKER_API_VERSION:-v1.47}
+    # the compose files of stack deploy, and the logs of the services
+    stacks_dir: ${DOCKER_STACKS_DIR:-./var/stacks}
+    logs_dir: ${DOCKER_LOGS_DIR:-./var/logs}
+  aws:
+    region: ${AWS_REGION:-us-east-1}
+    account_id: ${AWS_ACCOUNT_ID}

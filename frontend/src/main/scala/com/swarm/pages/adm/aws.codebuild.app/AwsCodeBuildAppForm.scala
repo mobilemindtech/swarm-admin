@@ -18,6 +18,7 @@ object AwsCodeBuildAppForm:
   case class StackOption(id: Int, text: String, selected: Boolean)
   final case class AwsCodeBuildAppForm(
     id: Int = 0,
+    alias: String = "",
     stackVarName: String = "",
     versionTag: String = "",
     awsEcrRepositoryName: String = "",
@@ -32,8 +33,10 @@ object AwsCodeBuildAppForm:
   ):
     def validate: Boolean =
       stackId > 0 && validateStrings
+    // buildVars is optional (NAME=value, separated by commas)
     private def validateStrings =
       !Seq[String](
+        alias,
         stackVarName,
         versionTag,
         awsEcrRepositoryName,
@@ -41,8 +44,7 @@ object AwsCodeBuildAppForm:
         awsRegion,
         awsUrl,
         awsProjectName,
-        codeBase,
-        buildVars
+        codeBase
       ).exists(_.trim.isEmpty)
 
   private val message = Var[Option[String]](None)
@@ -169,6 +171,12 @@ object AwsCodeBuildAppForm:
         form(
           div(
             cls("row"),
+            rowInput(
+              lbl = "Alias (cloud4s)",
+              plholder = "app_name",
+              reader = stateVar.signal.map(_.alias),
+              writer = stateVar.updater[String]((state, s) => state.copy(alias = s))
+            ),
             rowInput(
               lbl = "Stack var name",
               plholder = "APP_NAME_VERSION",

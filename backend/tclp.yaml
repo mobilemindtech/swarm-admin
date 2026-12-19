@@ -1,0 +1,35 @@
+app:
+  name: swarm-adm
+  description: Swarm ADM - docker swarm, stacks e builds (Trails)
+  entrypoint: ./app.tcl
+  testdir: ./tests
+
+dependencies:
+  - https://github.com/mobilemindtech/trails.git
+  - https://github.com/mobilemindtech/tfast.git
+  - https://github.com/mobilemindtech/tcldb.git
+  - https://github.com/mobilemindtech/tcl-sjson.git
+  - https://github.com/mobilemindtech/tcl-tools.git
+  - https://github.com/mobilemindtech/tcl-simple-templater.git
+
+requirements:
+  packages:
+    - tjit
+    - Thread
+    - logger
+    - yaml
+    - json
+    - tdbc
+    - tdbc::mysql
+    - tdbc::sqlite3
+    - http
+    - tls
+  cmds:
+
+build:
+  cmds:
+commands:
+  trails.migrate: ./app.tcl migrate
+  trails.dev.forever: ./app.tcl dev
+  trails.prod.forever: ./app.tcl prod
+  trails.test: ./app.tcl test

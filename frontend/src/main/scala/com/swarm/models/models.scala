@@ -32,6 +32,7 @@ case class Stack(
 
 case class AwsCodeBuildApp(
   id: Int,
+  alias: String,
   stackVarName: String,
   versionTag: String,
   awsEcrRepositoryName: String,

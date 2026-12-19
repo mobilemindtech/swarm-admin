@@ -1,0 +1,200 @@
+source [file join [file dirname [file normalize [info script]]] helper.tcl]
+
+# The API of the codebuild-app (app/handlers/compat.tcl) as cloud4s uses it
+# (cloud4s/core/src/main/scala/io/cloud4s/cli/Cli.scala and data.scala)
+
+proc compat_setup {} {
+  ::compat::forget_logins
+  reset_database aws_codebuild_app_builds aws_codebuild_apps stats stacks
+  if {![info exists ::users]} {
+    reset_database app_user
+    [::trails::auth::create_user cli@swarm.test cli-pass-123 cli {name CLI created_at 0}] destroy
+    [::trails::auth::create_user viewer@swarm.test viewer-pass-123 viewer {name V created_at 0}] destroy
+    set ::users 1
+  }
+  set now [::swarm::now]
+  set s [::domain::Stack new name web content x enabled 1 created_at $now updated_at $now]
+  $s save
+  set ::stack [$s prop id]
+  $s destroy
+  set ::app1 [new_app mobloja_app mobloja-app MOBLOJA_VERSION 1.09 mobloja_app]
+  set ::app2 [new_app worker worker-repo none 2.0 worker_cb]
+}
+
+proc new_app {alias repo var version project} {
+  set now [::swarm::now]
+  set a [::domain::App new alias $alias aws_ecr_repository_name $repo stack_var_name $var \
+    version_tag $version aws_account_id 123 aws_region us-east-1 aws_url u \
+    aws_project_name $project code_base scala stack_id $::stack building 0 \
+    created_at $now updated_at "2025-03-04 05:06:07"]
+  $a save
+  set id [$a prop id]
+  $a destroy
+  return $id
+}
+
+proc basic {user pass} {
+  dict create Authorization "Basic [binary encode base64 $user:$pass]"
+}
+
+# cloud4s: GET with Basic, Accept and Content-Type json
+proc cli {method path {json ""} {headers ""}} {
+  if {$headers eq ""} { set headers [basic cli@swarm.test cli-pass-123] }
+  set opts [list -accept application/json -headers $headers]
+  if {$json ne ""} { lappend opts -json $json }
+  set r [request $method $path {*}$opts]
+  list [dict get $r status] [dict get $r body] $r
+}
+
+proc j {text} { ::sjson::json2dict $text }
+
+# ---- public
+
+test healthcheck {} -setup compat_setup -body {
+  set r [request GET /healthcheck]
+  list [dict get $r status] [dict get $r body]
+} -result {200 ok}
+
+test env_all {export VAR=version; "none" left out} -setup compat_setup -body {
+  dict get [request GET /env] body
+} -result "\n#!/bin/bash\n\nexport MOBLOJA_VERSION=1.09\n\n"
+
+test env_app {by ECR repository, else by alias; 404} -setup compat_setup -body {
+  set a [dict get [request GET /env/mobloja-app] body]
+  set b [dict get [request GET /env/worker] body]
+  list [string match "*export IMAGE_TAG=1.09\nexport IMAGE_REPO_NAME=mobloja-app\nexport AWS_DEFAULT_REGION=us-east-1\nexport AWS_ACCOUNT_ID=123\nexport CODE_BASE=scala\n\n" $a] \
+    [string match *IMAGE_REPO_NAME=worker-repo* $b] [dict get [request GET /env/nope] status]
+} -result {1 1 404}
+
+test env_field {} -setup compat_setup -body {
+  lmap f {IMAGE_TAG AWS_ACCOUNT_ID CODE_BASE OTHER} { dict get [request GET /env/mobloja-app/$f] body }
+} -result {1.09 123 scala not_found}
+
+test env_during_build {a build of swarm-adm running: IMAGE_TAG of the build; /env as before} -setup compat_setup -body {
+  set now [::swarm::now]
+  set b [::domain::AppBuild new app_id $::app1 build_id p:1 current_phase BUILD build_status IN_PROGRESS \
+    app_version_tag 1.10 created_at $now updated_at $now]
+  $b save
+  set id [$b prop id]
+  $b destroy
+  set during [list [dict get [request GET /env/mobloja-app/IMAGE_TAG] body] \
+    [string match *IMAGE_TAG=1.10* [dict get [request GET /env/mobloja-app] body]] \
+    [string match *MOBLOJA_VERSION=1.09* [dict get [request GET /env] body]]]
+  $::tcldb::ds exec "update aws_codebuild_app_builds set current_phase = 'COMPLETED' where id = :id" [dict create id $id]
+  lappend during [dict get [request GET /env/mobloja-app/IMAGE_TAG] body]
+} -result {1.10 1 1 1.09}
+
+# ---- auth
+
+test auth_required {no header, wrong password, a role without access} -setup compat_setup -body {
+  set r [request GET /api/app/list -accept application/json]
+  lassign [cli GET /api/app/list "" [basic cli@swarm.test wrong]] s2
+  lassign [cli GET /api/app/list "" [basic viewer@swarm.test viewer-pass-123]] s3
+  list [dict get $r status] [dict get $r headers WWW-Authenticate] $s2 $s3
+} -result {401 {Basic realm="swarm-adm"} 401 403}
+
+test auth_not_cookie {the cookie of the SPA does not change versions (GET of an <img>)} -setup compat_setup -body {
+  set r [request POST /login -json {{"username":"cli@swarm.test","password":"cli-pass-123"}} -accept application/json]
+  regexp {trails_session=([^;]+)} [dict get $r headers Set-Cookie] -> cookie
+  set r [request GET /api/app/version/increment/mobloja_app -headers [dict create Cookie trails_session=$cookie]]
+  list [dict get $r status] [::domain::App count {version_tag = :v} {v 1.09}]
+} -result {401 1}
+
+test auth_bearer {a session token in Authorization} -setup compat_setup -body {
+  set r [request POST /login -json {{"username":"cli@swarm.test","password":"cli-pass-123"}} -accept application/json]
+  set token [dict get [j [dict get $r body]] token]
+  lindex [cli GET /api/app/list "" [dict create Authorization "Bearer $token"]] 0
+} -result 200
+
+# ---- apps
+
+test list {AppInfo of each app, by alias} -setup compat_setup -body {
+  lassign [cli GET /api/app/list] st body
+  list $st [lmap a [j $body] { list [dict get $a alias] [dict get $a version_tag] [dict get $a last_update] \
+    [dict get $a aws_ecr_repository_name] [dict get $a aws_code_build_project_name] }] \
+    [string match {*"aws_code_build_project_name":"worker_cb"*} $body]
+} -result {200 {{mobloja_app 1.09 {04/03/2025 05:06} mobloja-app mobloja_app} {worker 2.0 {04/03/2025 05:06} worker-repo worker_cb}} 1}
+
+test list_empty {[] instead of the 404 of the codebuild-app} -setup {
+  compat_setup
+  reset_database aws_codebuild_apps
+} -body {
+  lrange [cli GET /api/app/list] 0 1
+} -result {200 {[]}}
+
+test info {} -setup compat_setup -body {
+  lassign [cli GET /api/app/info/mobloja_app] st body
+  lassign [cli GET /api/app/info/nope] s2 b2
+  set d [j $body]
+  list $st [expr {[dict get $d id] == $::app1}] [dict get $d alias] [dict get $d version_tag] $s2 [dict get [j $b2] message]
+} -result {200 1 mobloja_app 1.09 404 {alias nope not found}}
+
+test version_current {} -setup compat_setup -body {
+  lassign [cli GET /api/app/version/current/mobloja_app] st body
+  j $body
+} -result {curr_version 1.09 last_version 1.09 last_update {04/03/2025 05:06}}
+
+test version_increment_decrement {1.09 -> 1.10 -> 1.09; last_update of the previous version} -setup compat_setup -body {
+  lassign [cli GET /api/app/version/increment/mobloja_app] s1 b1
+  lassign [cli GET /api/app/version/decrement/mobloja_app] s2 b2
+  set d1 [j $b1]
+  set d2 [j $b2]
+  list $s1 [dict get $d1 curr_version] [dict get $d1 last_version] [dict get $d1 last_update] \
+    $s2 [dict get $d2 curr_version] [dict get $d2 last_version] [expr {[dict get $d2 last_update] ne "04/03/2025 05:06"}]
+} -result {200 1.10 1.09 {04/03/2025 05:06} 200 1.09 1.10 1}
+
+test version_not_found {404 (cloud4s shows the body)} -setup compat_setup -body {
+  lassign [cli GET /api/app/version/increment/nope] st body
+  list $st [dict get [j $body] error]
+} -result {404 true}
+
+test version_redirect {only a path of this site} -setup compat_setup -body {
+  lassign [cli GET /api/app/version/increment/mobloja_app?redirect=/app/apps] s1 _ r1
+  lassign [cli GET "/api/app/version/increment/mobloja_app?redirect=https://evil.example"] s2
+  lassign [cli GET "/api/app/version/increment/mobloja_app?redirect=//evil.example"] s3
+  list $s1 [dict get $r1 headers Location] $s2 $s3
+} -result {302 /app/apps 400 400}
+
+test update_alias {set alias = to where alias = from (the codebuild-app swapped them)} -setup compat_setup -body {
+  lassign [cli POST /api/app/update/alias {{"from_alias":"mobloja_app","to_alias":"loja"}}] s1 b1
+  lassign [cli POST /api/app/update/alias {{"from_alias":"nope","to_alias":"x"}}] s2 b2
+  lassign [cli POST /api/app/update/alias {{"from_alias":"loja","to_alias":"WORKER"}}] s3 b3
+  list $s1 [j $b1] $s2 [dict get [j $b2] rows_affected] $s3 \
+    [::domain::App count {alias = :a} {a loja}]
+} -result {200 {status success rows_affected 1} 200 0 422 1}
+
+test update_project_name {} -setup compat_setup -body {
+  lassign [cli POST /api/app/update/codebuild-project-name {{"alias":"worker","project_name":"worker_build"}}] st body
+  lassign [cli POST /api/app/update/codebuild-project-name {{"alias":"worker"}}] s2
+  list $st [dict get [j $body] rows_affected] [dict get [j [lindex [cli GET /api/app/info/worker] 1]] aws_code_build_project_name] $s2
+} -result {200 1 worker_build 400}
+
+# ---- import
+
+proc row {alias repo var version {project ""}} {
+  dict create id 1 alias $alias variable_name $var version_tag $version aws_ecr_repository_name $repo \
+    aws_account_id 999 aws_region sa-east-1 code_base node aws_code_build_project_name $project
+}
+
+test import_plan {update by repository, create with the stack, orphan refused} -setup compat_setup -body {
+  set svc [::trails::di::get ImportService]
+  lassign [$svc plan [list [row loja mobloja-app MOBLOJA_VERSION 1.20 loja_build] [row api api-repo API_VERSION 3.1]] {api web}] actions errors
+  lassign [$svc plan [list [row orphan o-repo X 1.0]]] a2 e2
+  list [lmap a $actions { list [lindex $a 0] [expr {[lindex $a 1] in [list - $::app1]}] [lindex $a 2] }] \
+    [dict get [lindex $actions 1 3] aws_url] $errors [llength $a2] [llength $e2]
+} -result {{{update 1 loja} {create 1 api}} 999.dkr.ecr.sa-east-1.amazonaws.com {} 0 1}
+
+test import_apply {all or nothing} -setup compat_setup -body {
+  set svc [::trails::di::get ImportService]
+  lassign [$svc plan [list [row loja mobloja-app MOBLOJA_VERSION 1.20 loja_build] [row api api-repo API_VERSION 3.1]] {} web] actions
+  $svc apply $actions
+  set a [::domain::App find {alias = :a} {a loja}]
+  set got [list [$a prop version_tag] [$a prop aws_project_name] [$a prop stack_var_name] [$a prop aws_account_id]]
+  $a destroy
+  # a bad version in the second: the first is not written
+  lassign [$svc plan [list [row loja2 mobloja-app V 1.30] [row bad api-repo V v1]]] actions2
+  set err [catch {$svc apply $actions2}]
+  list $got [::domain::App count] $err [::domain::App count {alias = :a} {a loja}]
+} -result {{1.20 loja_build MOBLOJA_VERSION 123} 3 1 1}
+
+cleanupTests

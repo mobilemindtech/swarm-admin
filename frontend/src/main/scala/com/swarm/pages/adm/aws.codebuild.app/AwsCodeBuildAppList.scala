@@ -64,6 +64,7 @@ object AwsCodeBuildAppList:
         cls("text-center"),
         buildInfo(awsApp)
       ),
+      td(awsApp.alias),
       td(awsApp.awsEcrRepositoryName),
       td(awsApp.versionTag),
       td(awsApp.codeBase),
@@ -99,7 +100,7 @@ object AwsCodeBuildAppList:
       cls("table table-striped table-dark table-bordered table-hover table-sm table-adm"),
       thead(
         tr(
-          List("#", "", "repository", "version", "code base", "last build", "last update", "", "").map { s =>
+          List("#", "", "alias", "repository", "version", "code base", "last build", "last update", "", "").map { s =>
             th(s)
           }
         )

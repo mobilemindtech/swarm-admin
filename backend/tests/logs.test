@@ -1,0 +1,147 @@
+source [file join [file dirname [file normalize [info script]]] helper.tcl]
+
+# LogsController (/ws): the protocol {msgType, msg}, with send captured
+
+testConstraint dockerd [expr {[file writable [::docker::socket_path]]}]
+
+set ::ws [::trails::controllers::instance ::controllers::LogsController]
+oo::objdefine $::ws method send {sock data args} {
+  lappend ::sent [list $sock [::sjson::json2dict $data]]
+  expr {![info exists ::closed($sock)]}
+}
+
+proc ws {sock json} {
+  $::ws on_message $sock $json
+}
+
+proc sent {{sock ""}} {
+  lmap s $::sent { if {$sock ne "" && [lindex $s 0] ne $sock} continue; lindex $s 1 }
+}
+
+proc types {} { lmap m [sent] { dict get $m msgType } }
+
+proc wait_for {cond {ms 5000}} {
+  set end [expr {[clock milliseconds] + $ms}]
+  while {![uplevel 1 [list expr $cond]] && [clock milliseconds] < $end} {
+    after 50 {set ::tick 1}
+    vwait ::tick
+  }
+}
+
+proc reset_ws {} {
+  set ::sent {}
+  array unset ::closed
+  $::ws on_open s1 {}
+}
+
+proc setup_build {} {
+  reset_database aws_codebuild_app_builds aws_codebuild_apps stats stacks
+  set now [::swarm::now]
+  set s [::domain::Stack new name web content x enabled 1 created_at $now updated_at $now]
+  $s save
+  set a [::domain::App new alias loja aws_ecr_repository_name r stack_var_name V version_tag 1.0 \
+    aws_account_id 1 aws_region sa-east-1 aws_url u aws_project_name p code_base c stack_id [$s prop id] \
+    building 1 created_at $now updated_at $now]
+  $a save
+  set b [::domain::AppBuild new app_id [$a prop id] build_id p:1 logs_group_name g logs_stream_name st \
+    current_phase BUILD build_status IN_PROGRESS app_version_tag 1.1 start_time $now created_at $now updated_at $now]
+  $b save
+  set ::build [$b prop id]
+  foreach o [list $s $a $b] { $o destroy }
+}
+
+# GetLogEvents in pages; BatchGetBuilds says COMPLETED after the logs
+proc stub_logs {} {
+  set ::pages [list {events {{message "line 1\n"} {message "line 2\n"}} nextForwardToken f1} \
+                    {events {{message "line 3\n"}} nextForwardToken f2}]
+  set ::logcalls {}
+  rename ::aws::json_call ::aws::json_call_real
+  proc ::aws::json_call {service target region body} {
+    if {$target eq "Logs_20140328.GetLogEvents"} {
+      lappend ::logcalls [dict getdef [::sjson::json2dict $body] nextToken ""]
+      if {[llength $::pages]} {
+        set p [lindex $::pages 0]
+        set ::pages [lrange $::pages 1 end]
+        return $p
+      }
+      return {events {} nextForwardToken f2}
+    }
+    dict create builds [list [dict create id p:1 currentPhase COMPLETED buildStatus SUCCEEDED \
+      logs [dict create groupName g streamName st]]]
+  }
+}
+
+proc unstub_logs {} {
+  rename ::aws::json_call ""
+  rename ::aws::json_call_real ::aws::json_call
+}
+
+test bad_messages {} -setup reset_ws -body {
+  ws s1 {not json}
+  ws s1 {{"msgType":"nope"}}
+  ws s1 {{"msgType":"logStart","msg":{}}}
+  ws s1 {{"msgType":"awsLogsStreamStart","msg":{"id":"x"}}}
+  lmap m [sent] { list [dict get $m msgType] [dict get $m msg] }
+} -result {{error {invalid message format. use {msgType, msg}}} {error {unknown msgType nope}} {error {serviceName is required}} {error {id is required}}}
+
+test aws_logs {the pages of GetLogEvents, then stopped when the build ends} -setup {
+  reset_ws
+  setup_build
+  stub_logs
+} -body {
+  ws s1 [format {{"msgType":"awsLogsStreamStart","msg":{"id":%d}}} $::build]
+  wait_for {"stopped" in [types]} 15000
+  list [lmap m [sent] { list [dict get $m msgType] [string map [list $::build ID] [dict get $m msg]] }] [lrange $::logcalls 0 2]
+} -cleanup unstub_logs -result {{{info {aws logs to ID started}} {log {line 1}} {log {line 2}} {log {line 3}} {stopped {end of logs}}} {{} f1 f2}}
+
+test aws_logs_stop {stop: no more polls} -setup {
+  reset_ws
+  setup_build
+  stub_logs
+  set ::pages {}
+} -body {
+  ws s1 [format {{"msgType":"awsLogsStreamStart","msg":{"id":%d}}} $::build]
+  ws s1 {{"msgType":"awsLogsStreamStop"}}
+  set n [llength $::logcalls]
+  after 2500 {set ::waited 1}
+  vwait ::waited
+  list [types] [expr {[llength $::logcalls] == $n}]
+} -cleanup unstub_logs -result {{info info} 1}
+
+test aws_logs_unknown_build {} -setup reset_ws -body {
+  ws s1 {{"msgType":"awsLogsStreamStart","msg":{"id":999999}}}
+  sent
+} -result {{msgType error msg {build 999999 not found}}}
+
+test docker_logs {docker service logs -f of a service of the local swarm} -constraints dockerd -setup reset_ws -body {
+  set svc [lindex [[::trails::di::get DockerService] services] 0]
+  if {$svc eq ""} { return {info 1} }
+  ws s1 [format {{"msgType":"logStart","msg":{"serviceName":"%s","tail":3}}} [dict get $svc name]]
+  wait_for {[llength [lsearch -all [types] log]] >= 3}
+  ws s1 {{"msgType":"logStop"}}
+  list [lindex [types] 0] [expr {[llength [lsearch -all [types] log]] >= 3}]
+} -result {info 1}
+
+test docker_logs_unknown {} -constraints dockerd -setup reset_ws -body {
+  ws s1 {{"msgType":"logStart","msg":{"serviceName":"nao-existe-xyz"}}}
+  dict get [lindex [sent] 0] msgType
+} -result error
+
+test docker_logs_client_gone {a client that closed stops the stream} -constraints dockerd -setup reset_ws -body {
+  set svc [lindex [[::trails::di::get DockerService] services] 0]
+  if {$svc eq ""} { return 0 }
+  set ::closed(s1) 1
+  ws s1 [format {{"msgType":"logStart","msg":{"serviceName":"%s","tail":5}}} [dict get $svc name]]
+  wait_for {[llength $::sent] >= 2} 3000
+  after 300 {set ::w 1}
+  vwait ::w
+  # the stream is no more of s1
+  set n [llength [array names ::docker::streams]]
+} -result 0
+
+test ws_requires_login {the upgrade without a session: 401} -body {
+  set r [request GET /ws -headers {Upgrade websocket Connection Upgrade Sec-WebSocket-Version 13 Sec-WebSocket-Key dGhlIHNhbXBsZSBub25jZQ==}]
+  dict get $r status
+} -result 401
+
+cleanupTests

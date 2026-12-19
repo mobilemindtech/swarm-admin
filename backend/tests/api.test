@@ -1,0 +1,212 @@
+source [file join [file dirname [file normalize [info script]]] helper.tcl]
+
+# The JSON API of the SPA (/api): the contract of frontend/.../api/*.scala
+
+# one login per file (the rate limit of /login: 10 a minute)
+proc api_setup {} {
+  reset_database aws_codebuild_app_builds aws_codebuild_apps stats stacks
+  if {[info exists ::token]} return
+  reset_database app_user
+  [::trails::auth::create_user admin@swarm.test secret-12345 admin {name Admin created_at 0}] destroy
+  set r [request POST /login -json {{"username":"admin@swarm.test","password":"secret-12345"}} -accept application/json]
+  set ::token [dict get [::sjson::json2dict [dict get $r body]] token]
+}
+
+# method path ?json? -> {status dict-of-the-body}
+proc api {method path {json ""}} {
+  set opts [list -accept application/json -headers [dict create Authorization "Bearer $::token"]]
+  if {$json ne ""} { lappend opts -json $json }
+  set r [request $method $path {*}$opts]
+  set body [dict get $r body]
+  list [dict get $r status] [expr {$body eq "" ? {} : [::sjson::json2dict $body]}]
+}
+
+proc new_stack {{name web}} {
+  lassign [api POST /api/stack [format {{"name":"%s","content":"version: '3'","enabled":true}} $name]] st d
+  dict get $d data id
+}
+
+proc app_json {stack {alias mobloja_app} {extra ""}} {
+  format {{"alias":"%s","stackVarName":"APP_VERSION","versionTag":"1.09","awsEcrRepositoryName":"mobloja-app","awsAccountId":"123","awsRegion":"us-east-1","awsUrl":"123.dkr.ecr.us-east-1.amazonaws.com","awsProjectName":"mobloja_app","codeBase":"scala","buildVars":"","stackId":%s%s}} $alias $stack $extra
+}
+
+# ---- auth
+
+test api_unauthorized {without user: 401 in the JSON of the SPA} -setup api_setup -body {
+  set r [request GET /api/stack -accept application/json]
+  set d [::sjson::json2dict [dict get $r body]]
+  list [dict get $r status] [dict get $d error] [dict get $r headers WWW-Authenticate]
+} -result {401 true Bearer}
+
+test api_fixed_token {swarm.api_token: scripts without login} -setup {
+  api_setup
+  ::trails::configs::config set swarm api_token token-of-scripts-123
+} -body {
+  set r [request GET /api/stack -accept application/json -headers {Authorization token-of-scripts-123}]
+  set r2 [request GET /api/stack -accept application/json -headers {Authorization {Bearer wrong}}]
+  list [dict get $r status] [dict get $r2 status]
+} -cleanup {
+  ::trails::configs::config set swarm api_token ""
+} -result {200 401}
+
+test api_authenticator {/api/authenticator/enabled: the user has no TOTP} -setup api_setup -body {
+  lassign [api GET /api/authenticator/enabled] st d
+  list $st [dict get $d error] [dict get $d data]
+} -result {200 false false}
+
+# ---- stack
+
+test stack_crud {list, save, get, update, delete; updated_at in snake case} -setup api_setup -body {
+  lassign [api GET /api/stack] s0 d0
+  set id [new_stack]
+  lassign [api GET /api/stack/$id] s1 d1
+  set st [dict get $d1 data]
+  lassign [api PUT /api/stack [format {{"id":%d,"name":"web2","content":"x","enabled":false}} $id]] s2 d2
+  lassign [api GET /api/stack] s3 d3
+  lassign [api DELETE /api/stack [format {{"id":%d}} $id]] s4 d4
+  lassign [api GET /api/stack/$id] s5 d5
+  list $s0 [dict get $d0 data] \
+    $s1 [dict get $st name] [dict get $st enabled] [dict exists $st updated_at] \
+    $s2 [dict get $d2 data name] [dict get $d2 data enabled] \
+    $s3 [llength [dict get $d3 data]] $s4 $s5 [dict get $d5 error]
+} -result {200 {} 200 web true 1 200 web2 false 200 1 200 404 true}
+
+test stack_validation {name required and unique: 422 with the errors} -setup api_setup -body {
+  new_stack web
+  lassign [api POST /api/stack {{"name":"","content":""}}] s1 d1
+  lassign [api POST /api/stack {{"name":"WEB","content":"x"}}] s2 d2
+  list $s1 [lsort [dict keys [dict get $d1 errors]]] $s2 [dict keys [dict get $d2 errors]]
+} -result {422 {content name} 422 name}
+
+test stack_with_apps {a stack with apps is not removed} -setup api_setup -body {
+  set sid [new_stack]
+  api POST /api/aws/codebuild/app [app_json $sid]
+  lassign [api DELETE /api/stack [format {{"id":%d}} $sid]] st d
+  list $st [dict keys [dict get $d errors]]
+} -result {422 stack}
+
+test bad_body {not JSON, no id: 400 in JSON} -setup api_setup -body {
+  set r [request PUT /api/stack -body "nope" -content-type application/json -accept application/json \
+    -headers [dict create Authorization "Bearer $::token"]]
+  lassign [api PUT /api/stack {{"name":"x"}}] s2 d2
+  list [dict get $r status] [dict get [::sjson::json2dict [dict get $r body]] error] $s2 [dict get $d2 message]
+} -result {400 true 400 {the id is required}}
+
+# ---- apps
+
+test app_crud {the fields of AwsCodeBuildApp, building and lastBuildAt of the service} -setup api_setup -body {
+  set sid [new_stack]
+  lassign [api POST /api/aws/codebuild/app [app_json $sid mobloja_app {,"building":true,"lastBuildAt":"2020-01-01 00:00:00"}]] s1 d1
+  set app [dict get $d1 data]
+  set id [dict get $app id]
+  lassign [api PUT /api/aws/codebuild/app [app_json $sid mobloja_app [format {,"id":%d,"versionTag":"2.0"} $id]]] s2 d2
+  lassign [api GET /api/aws/codebuild/app] s3 d3
+  lassign [api DELETE /api/aws/codebuild/app [format {{"id":%d}} $id]] s4 d4
+  list $s1 [dict get $app alias] [expr {[dict get $app stackId] == $sid}] [dict get $app building] [dict get $app lastBuildAt] \
+    $s2 [dict get $d2 data versionTag] $s3 [llength [dict get $d3 data]] $s4
+} -result {201 mobloja_app 1 false {} 200 2.0 200 1 200}
+
+test app_stack_required {stack_id is required and must exist; alias unique} -setup api_setup -body {
+  set sid [new_stack]
+  lassign [api POST /api/aws/codebuild/app [app_json null]] s1 d1
+  lassign [api POST /api/aws/codebuild/app [app_json 999]] s2 d2
+  api POST /api/aws/codebuild/app [app_json $sid]
+  lassign [api POST /api/aws/codebuild/app [app_json $sid MOBLOJA_APP]] s3 d3
+  list $s1 [dict keys [dict get $d1 errors]] $s2 [dict get $d2 errors stack_id] $s3 [dict keys [dict get $d3 errors]]
+} -result {422 stack_id 422 {stack 999 does not exist} 422 alias}
+
+test app_bad_version {versionTag: digits and one dot} -setup api_setup -body {
+  set sid [new_stack]
+  lassign [api POST /api/aws/codebuild/app [app_json $sid x {,"versionTag":"v1"}]] st d
+  list $st [dict keys [dict get $d errors]]
+} -result {422 version_tag}
+
+test app_clone {a copy with another alias} -setup api_setup -body {
+  set sid [new_stack]
+  lassign [api POST /api/aws/codebuild/app [app_json $sid]] _ d
+  set id [dict get $d data id]
+  lassign [api GET /api/aws/codebuild/app/clone/$id] s1 d1
+  lassign [api GET /api/aws/codebuild/app/clone/$id] s2 d2
+  list $s1 [dict get $d1 data alias] [dict get $d2 data alias] [dict get $d1 data versionTag]
+} -result {201 mobloja_app-copy mobloja_app-copy-2 1.09}
+
+# ---- builds
+
+test builds {list of an app (newest first), get, delete; the app removes its builds} -setup api_setup -body {
+  set sid [new_stack]
+  lassign [api POST /api/aws/codebuild/app [app_json $sid]] _ d
+  set app [dict get $d data id]
+  foreach n {1 2} {
+    [::domain::AppBuild new app_id $app build_id b$n current_phase COMPLETED build_status SUCCEEDED \
+       app_version_tag 1.0$n created_at [::swarm::now] updated_at [::swarm::now]] save
+  }
+  lassign [api GET /api/aws/build/list/$app] s1 d1
+  set first [lindex [dict get $d1 data] 0]
+  lassign [api GET /api/aws/build/[dict get $first id]] s2 d2
+  lassign [api DELETE /api/aws/build [format {{"id":%d}} [dict get $first id]]] s3 d3
+  api DELETE /api/aws/codebuild/app [format {{"id":%d}} $app]
+  list $s1 [llength [dict get $d1 data]] [dict get $first buildId] [expr {[dict get $first awsCodebuildAppId] == $app}] \
+    $s2 [dict get $d2 data logsStreamName] $s3 [::domain::AppBuild count]
+} -result {200 2 b2 1 200 {} 200 0}
+
+test build_start_unknown_app {start of an app that does not exist: 404} -setup api_setup -body {
+  lindex [api GET /api/aws/build/start/999999] 0
+} -result 404
+
+# ---- stats
+
+test stats_crud {aws_s3_uri and type in snake case} -setup api_setup -body {
+  lassign [api POST /api/stats {{"description":"sales","aws_s3_uri":"s3://b/x.csv","type":"line"}}] s1 d1
+  set id [dict get $d1 data id]
+  lassign [api PUT /api/stats [format {{"id":%d,"description":"sales 2","aws_s3_uri":"s3://b/y.csv","type":"pie"}} $id]] s2 d2
+  lassign [api POST /api/stats {{"description":"x","aws_s3_uri":"http://x","type":"line"}}] s3 d3
+  lassign [api DELETE /api/stats [format {{"id":%d}} $id]] s4 d4
+  list $s1 [dict get $d1 data aws_s3_uri] $s2 [dict get $d2 data type] $s3 [dict keys [dict get $d3 errors]] $s4
+} -result {201 s3://b/x.csv 200 pie 422 aws_s3_uri 200}
+
+test stats_feed_rejects {only tables stats_* and their columns} -setup api_setup -body {
+  lmap q {table=app_user&columns=username_ table=stats_nope&columns=a "table=stats; drop&columns=a"} {
+    set r [request POST "/api/stats/feed?[string map {{ } %20 ; %3B} $q]" -json {[{"a":"1"}]} \
+      -accept application/json -headers [dict create Authorization "Bearer $::token"]]
+    dict get $r status
+  }
+} -result {422 422 422}
+
+# ---- versions
+
+test version_step {the rule of the codebuild-app, without floats} -body {
+  lmap {v d} {1.09 1 1.9 1 1.009 1 2.0 -1 1.10 -1 2 1 10 1 0.1 -1} { ::swarm::version_step $v $d }
+} -result {1.10 2.0 1.010 1.9 1.09 2.1 10.01 0.0}
+
+test version_invalid {} -body {
+  lmap v {v1 1.2.3 "" 0.0} { catch {::swarm::version_step $v -1} }
+} -result {1 1 1 1}
+
+test totp_pair {pair: a secret; confirm with a wrong and a right code; login then asks the code} -body {
+  reset_database app_user
+  [::trails::auth::create_user totp@swarm.test secret-12345 admin {name T created_at 0}] destroy
+  set r [request POST /login -json {{"username":"totp@swarm.test","password":"secret-12345"}} -accept application/json]
+  set tok [dict get [::sjson::json2dict [dict get $r body]] token]
+  set h [list -accept application/json -headers [dict create Authorization "Bearer $tok"]]
+  set p [dict get [::sjson::json2dict [dict get [request GET /api/authenticator/pair {*}$h] body]] data]
+  set secret [dict get $p secret]
+  set bad [request POST /api/authenticator/pair {*}$h -json [format {{"secret":"%s","code":"000000"}} $secret]]
+  set good [request POST /api/authenticator/pair {*}$h -json [format {{"secret":"%s","code":"%s"}} $secret [::trails::auth::totp::code $secret]]]
+  # the second factor on: the sessions end
+  set old [dict get [request GET /api/authenticator/enabled {*}$h] status]
+  set l1 [request POST /login -json {{"username":"totp@swarm.test","password":"secret-12345"}} -accept application/json]
+  set l2 [request POST /login -json [format {{"username":"totp@swarm.test","password":"secret-12345","otp":"%s"}} [::trails::auth::totp::code $secret [expr {[clock seconds] + 30}]]] -accept application/json]
+  set tok2 [dict get [::sjson::json2dict [dict get $l2 body]] token]
+  set h2 [list -accept application/json -headers [dict create Authorization "Bearer $tok2"]]
+  # replacing it needs a code of the current one
+  set s2 [::trails::auth::totp::secret]
+  set replace [request POST /api/authenticator/pair {*}$h2 -json [format {{"secret":"%s","code":"%s"}} $s2 [::trails::auth::totp::code $s2]]]
+  list [string match otpauth://totp/swarm-adm%3Atotp%40swarm.test?secret=$secret* [dict get $p uri]] [dict get $p enabled] \
+    [dict get $bad status] [dict get $good status] $old \
+    [dict get $l1 status] [dict get [::sjson::json2dict [dict get $l1 body]] otp] [dict get $l2 status] \
+    [dict get $replace status] [dict keys [dict get [::sjson::json2dict [dict get $replace body]] errors]]
+} -cleanup {
+  unset -nocomplain ::token
+} -result {1 false 422 200 401 401 true 200 422 current}
+
+cleanupTests

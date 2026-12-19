@@ -255,6 +255,6 @@ form .title {
   background: rgba(0,0,0,.6);
 }
 
-.fa-spin {
+.fa-spin, .fa-selected {
   color: rgba(76, 209, 55, 1);
 }

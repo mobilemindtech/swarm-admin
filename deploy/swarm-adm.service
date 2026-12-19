@@ -1,0 +1,30 @@
+# swarm-adm: installed by deploy/install.sh (@HOME@, @USER@, @TCLSH@ and
+# @ETC@ are filled by it)
+[Unit]
+Description=Swarm ADM (docker swarm, stacks and builds)
+After=network-online.target docker.service mysql.service mariadb.service
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=@USER@
+Group=@USER@
+WorkingDirectory=@HOME@/current
+EnvironmentFile=@ETC@/swarm-adm.env
+Environment=HOME=@DATA@
+ExecStart=@TCLSH@ ./app.tcl prod
+Restart=on-failure
+RestartSec=5
+TimeoutStopSec=20
+
+# the release is read only; writes go to @DATA@ (stacks, logs, ~/.docker of
+# docker login). The group docker gives root on the host anyway: these
+# limit mistakes, not an attacker with the socket
+NoNewPrivileges=true
+ProtectSystem=full
+ProtectHome=true
+PrivateTmp=true
+ReadWritePaths=@DATA@
+
+[Install]
+WantedBy=multi-user.target

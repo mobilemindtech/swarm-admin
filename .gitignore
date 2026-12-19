@@ -34,3 +34,12 @@ configs.json
 *.log
 .deps
 */project/project/**/*
+
+# swarm-adm
+!docs/
+!backend/app/migrations/*.sql
+# files of the old backend that were never in git (configs.json with secrets, logs)
+.legacy-backend-local/
+
+# compose files and logs of the services (swarm.docker.*_dir)
+backend/var/

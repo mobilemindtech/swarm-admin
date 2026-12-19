@@ -15,8 +15,12 @@ import scala.util.{Failure, Success}
 
 object ServiceLS:
 
+  enum View:
+    case List, Large
+
   private val servicesVar = Var(List[Service]())
   private val message = Var[Option[String]](None)
+  private val view = Var(View.List)
 
   def apply() = node()
 
@@ -40,13 +44,50 @@ object ServiceLS:
           true
         )
       ),
-      child.maybe <-- message.signal.map(_.map(s => {
+      child.maybe <-- message.signal
+        .map(_.map(s => {
+          div(
+            cls("alert alert-danger"),
+            span(s)
+          )
+        })),
+      viewMode(),
+      child <-- view.signal
+        .map(v => if v == View.List then terminal(tb()) else terminal(items()))
+    )
+
+  private def viewMode() =
+    div(
+      a(
+        cls("pull-right"),
+        span(
+          cls <-- view.signal
+            .map(v => if v == View.List then "fa fa-th-list fa-selected" else "fa fa-th-list")
+        ),
+        onClick --> (_ => view.update(_ => View.List))
+      ),
+      a(
+        cls("pull-right"),
+        styleAttr("margin-right: 15px"),
+        span(
+          cls <-- view.signal
+            .map(v => if v == View.Large then "fa fa-th-large fa-selected" else "fa fa-th-large")
+        ),
+        onClick --> (_ => view.update(_ => View.Large))
+      )
+    )
+
+  private def items() =
+    div(
+      onMountCallback(_ => mount()),
+      cls("row"),
+      children <-- servicesVar.signal.map(_.map(v => {
         div(
-          cls("alert alert-danger"),
-          span(s)
+          cls("col-md-2 col-6"),
+          styleAttr("background-color: #222; padding: 10px;"),
+          h4(v.name)
         )
-      })),
-      terminal(tb())
+      }))
     )
 
   private def tb() =

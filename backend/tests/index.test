@@ -1,0 +1,66 @@
+source [file join [file dirname [file normalize [info script]]] helper.tcl]
+
+# ---- the SPA --------------------------------------------------------------
+
+test spa_root {the page of the SPA} -body {
+  set r [request GET /]
+  list [dict get $r status] [string match {*<div id="app"*} [dict get $r body]] \
+    [regexp {/public/assets/js/main\.js\?t=[0-9]+} [dict get $r body]]
+} -result {200 1 1}
+
+test spa_deep_links {the routes of the SPA answer the same page} -body {
+  lmap p {/app/login /docker/services /docker/services/abc/logs /adm/stack/1 /stats/report/2} {
+    set r [request GET $p]
+    list [dict get $r status] [string match {*<div id="app"*} [dict get $r body]]
+  }
+} -result {{200 1} {200 1} {200 1} {200 1} {200 1}}
+
+test spa_assets {the files of the SPA under /public/assets} -body {
+  lmap p {/public/assets/js/main.js /public/assets/css/style.css /public/assets/editor/editor.css} {
+    dict get [request GET $p] status
+  }
+} -result {200 200 200}
+
+test spa_livereload {swarm.livereload: the script on the page and its origin in the CSP} -setup {
+  ::trails::configs::config set swarm livereload http://localhost:3000
+} -body {
+  set r [request GET /]
+  set csp [dict get $r headers Content-Security-Policy]
+  list [string match {*<script src="http://localhost:3000/js/livereload.js">*} [dict get $r body]] \
+    [string match {*script-src 'self' *http://localhost:3000*} $csp] \
+    [string match {*connect-src 'self' ws://localhost:3000*} $csp]
+} -cleanup {
+  ::trails::configs::config set swarm livereload ""
+} -result {1 1 1}
+
+test spa_no_livereload {without it: no script, the CSP of the middleware} -body {
+  set r [request GET /]
+  list [string match *livereload* [dict get $r body]] \
+    [string match *localhost:3000* [dict get $r headers Content-Security-Policy]]
+} -result {0 0}
+
+test not_found {} -body {
+  dict get [request GET /nothing/here] status
+} -result 404
+
+# ---- auth -----------------------------------------------------------------
+
+proc make_admin {} {
+  reset_database app_user
+  [::trails::auth::create_user admin@swarm.test secret-12345 admin {name Admin created_at 0}] destroy
+}
+
+test login_json {POST /login with JSON: token, user and roles; the session cookie} -setup make_admin -body {
+  set r [request POST /login -json {{"username":"admin@swarm.test","password":"secret-12345"}} -accept application/json]
+  set d [::sjson::json2dict [dict get $r body]]
+  list [dict get $r status] [expr {[dict get $d token] ne ""}] [dict get $d user] [dict get $d roles] \
+    [string match *trails_session=* [dict get $r headers Set-Cookie]]
+} -result {200 1 admin@swarm.test admin 1}
+
+test login_json_invalid {wrong password: 401 with error} -setup make_admin -body {
+  set r [request POST /login -json {{"username":"admin@swarm.test","password":"nope"}} -accept application/json]
+  set d [::sjson::json2dict [dict get $r body]]
+  list [dict get $r status] [expr {[dict get $d error] ne ""}]
+} -result {401 1}
+
+cleanupTests

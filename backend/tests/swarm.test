@@ -1,0 +1,298 @@
+source [file join [file dirname [file normalize [info script]]] helper.tcl]
+
+# Phase 5: ::aws (SigV4, TLS host names, S3), ::docker (frames, chunked,
+# Spec), CodeBuild and the reports with stubs; dockerd read-only when its
+# socket is there.
+
+testConstraint dockerd [expr {[file writable [::docker::socket_path]]}]
+
+proc setup_db {} {
+  reset_database aws_codebuild_app_builds aws_codebuild_apps stats stacks
+  if {![info exists ::token]} {
+    reset_database app_user
+    [::trails::auth::create_user admin@swarm.test secret-12345 admin {name Admin created_at 0}] destroy
+    set r [request POST /login -json {{"username":"admin@swarm.test","password":"secret-12345"}} -accept application/json]
+    set ::token [dict get [::sjson::json2dict [dict get $r body]] token]
+  }
+  set now [::swarm::now]
+  set s [::domain::Stack new name web content "image: repo:APP_VERSION" enabled 1 created_at $now updated_at $now]
+  $s save
+  set ::stack [$s prop id]
+  $s destroy
+  set a [::domain::App new alias loja aws_ecr_repository_name loja-repo stack_var_name APP_VERSION \
+    version_tag 1.09 aws_account_id 123 aws_region sa-east-1 aws_url u aws_project_name loja_build \
+    code_base scala build_vars "NODE_ENV=production, X=1" stack_id $::stack building 0 created_at $now updated_at $now]
+  $a save
+  set ::app [$a prop id]
+  $a destroy
+}
+
+proc api {method path {json ""}} {
+  set opts [list -accept application/json -headers [dict create Authorization "Bearer $::token"]]
+  if {$json ne ""} { lappend opts -json $json }
+  set r [request $method $path {*}$opts]
+  list [dict get $r status] [::sjson::json2dict [dict get $r body]]
+}
+
+# CodeBuild of mentira: the calls and the answers
+proc stub_codebuild {} {
+  set ::calls {}
+  set ::phase IN_PROGRESS
+  set ::status IN_PROGRESS
+  rename ::aws::json_call ::aws::json_call_real
+  proc ::aws::json_call {service target region body} {
+    lappend ::calls [list $service $target $region $body]
+    set b [dict create id loja_build:abc-123 currentPhase $::phase buildStatus $::status \
+      startTime 2026-12-18T20:00:00.5Z logs [dict create groupName cloudbuild streamName s1 deepLink https://x]]
+    if {$::phase eq "COMPLETED"} { dict set b endTime 1797624100.25 }
+    switch -glob -- $target {
+      *StartBuild { dict create build $b }
+      *BatchGetBuilds { dict create builds [list $b] }
+      *StopBuild { set ::phase COMPLETED; set ::status STOPPED; dict create build $b }
+    }
+  }
+}
+
+proc unstub_codebuild {} {
+  rename ::aws::json_call ""
+  rename ::aws::json_call_real ::aws::json_call
+}
+
+# ---- aws
+
+test sigv4_vectors {the AWS SigV4 test suite} -body {
+  set creds {access_key AKIDEXAMPLE secret_key wJalrXUtnFEMI/K7MDENG+bPxRfiCYEXAMPLEKEY}
+  lmap {method query sig} {
+    GET {} 5fa00fa31553b73ebf1942676e86291e8372ff2a2260956d9b8aae1d763fbf31
+    POST {} 5da7c1a2acd57cee7505fc6676e4e544621c30862966e37dddb68e92efbe5d6b
+    GET {Param2 value2 Param1 value1} b97d918cfa904a5beff61c982a1b6f458b799221646efd99d3219ec94cdf2500
+  } {
+    set h [::aws::sign $method example.amazonaws.com / $query {} "" us-east-1 service $creds 20150830T123600Z]
+    expr {[string match "*Signature=$sig" [dict get $h authorization]]}
+  }
+} -result {1 1 1}
+
+test uri_encode {RFC 3986: braces, brackets and tilde} -body {
+  list [::aws::uri_encode "a b{}\[\]~-_./x"] [::aws::uri_encode a/b 0] [::docker::enc "{\[\]}~"]
+} -result {a%20b%7B%7D%5B%5D~-_.%2Fx a/b %7B%5B%5D%7D~}
+
+test host_matches {RFC 6125: wildcard of one label only} -body {
+  set names {codebuild.us-east-1.amazonaws.com *.s3.amazonaws.com}
+  lmap h {codebuild.us-east-1.amazonaws.com CODEBUILD.us-east-1.amazonaws.com b.s3.amazonaws.com
+          a.b.s3.amazonaws.com s3.amazonaws.com evil.com} { ::aws::host_matches $h $names }
+} -result {1 1 1 0 0 0}
+
+test s3_parse {} -body {
+  list [::aws::s3_parse s3://b/dir/x.csv] [catch {::aws::s3_parse http://x}]
+} -result {{b dir/x.csv} 1}
+
+test no_credentials {a clear error without credentials} -setup {
+  set saved [array get ::env]
+  foreach k {AWS_ACCESS_KEY_ID AWS_SECRET_ACCESS_KEY AWS_PROFILE} { unset -nocomplain ::env($k) }
+  set ::env(AWS_SHARED_CREDENTIALS_FILE) /nonexistent
+  ::trails::configs::config set swarm aws imds false
+  ::aws::forget_credentials
+} -body {
+  catch {::aws::credentials} err opts
+  list [lrange [dict get $opts -errorcode] 0 2] [string match "no AWS credentials*" $err]
+} -cleanup {
+  array unset ::env
+  array set ::env $saved
+  ::trails::configs::config set swarm aws imds true
+  ::aws::forget_credentials
+} -result {{AWS 0 NoCredentials} 1}
+
+# ---- docker (pure)
+
+test docker_frames {stdout/stderr frames; an incomplete frame waits} -body {
+  set f1 [binary format cu1x3Iu1 1 6]hello\n
+  set f2 [binary format cu1x3Iu1 2 4]err\n
+  set part [string range [binary format cu1x3Iu1 1 10]0123 0 end]
+  ::docker::Frames $f1$f2$part
+} -result [list {stdout hello stderr err} [binary format cu1x3Iu1 1 10]0123]
+
+test docker_dechunk {chunks split in any place} -body {
+  set wire "5\r\nhello\r\n3\r\nabc\r\n0\r\n\r\n"
+  set out ""
+  set buf ""
+  set left 0
+  foreach piece [list [string range $wire 0 4] [string range $wire 5 9] [string range $wire 10 end]] {
+    lassign [::docker::Dechunk $buf$piece $left] o buf left
+    append out $o
+  }
+  set out
+} -result helloabc
+
+test docker_json_member {the Spec as text, with its types} -body {
+  set text {{"ID":"x","Version":{"Index":7},"Spec":{"Name":"a \"]b","TaskTemplate":{"ForceUpdate":0,"Env":["A=1"]},"Mode":{"Replicated":{"Replicas":2}}},"Endpoint":{}}}
+  list [::docker::json_member $text Spec] [::docker::json_member $text Version] [::docker::json_member $text nope]
+} -result {{{"Name":"a \"]b","TaskTemplate":{"ForceUpdate":0,"Env":["A=1"]},"Mode":{"Replicated":{"Replicas":2}}}} {{"Index":7}} {}}
+
+test docker_filters {} -body {
+  ::docker::filters {label {com.docker.stack.namespace=web}}
+} -result {%7B%22label%22%3A%5B%22com.docker.stack.namespace%3Dweb%22%5D%7D}
+
+test docker_formats {image and ports as the CLI} -body {
+  set d [::trails::di::get DockerService]
+  list [$d image 123.dkr.ecr.us-east-1.amazonaws.com/loja-repo:1.09@sha256:abc] [$d image nginx:latest] \
+    [$d ports {Ports {{Protocol tcp TargetPort 80 PublishedPort 8080} {Protocol udp TargetPort 53}}}]
+} -result {loja-repo:1.09 nginx:latest {*:8080->80/tcp, 53/udp}}
+
+test compose {the versions of the apps in the compose} -setup setup_db -body {
+  set s [::domain::Stack find {id = :id} [dict create id $::stack]]
+  set c [[::trails::di::get DockerService] compose $s]
+  $s destroy
+  set c
+} -result {image: repo:1.09}
+
+# ---- docker (dockerd)
+
+test dockerd_services {GET /services in the shape of Service} -constraints dockerd -body {
+  set ok 1
+  if {[catch {[::trails::di::get DockerService] services} rows]} {
+    # a dockerd that is not a swarm manager: 503 of the API
+    set ok [string match {DOCKER 503} [lrange $::errorCode 0 1]]
+  } else {
+    foreach r $rows {
+      if {[lsort [dict keys $r]] ne {id image name ports replicas}} { set ok 0 }
+    }
+  }
+  set ok
+} -result 1
+
+test dockerd_tasks {the tasks of the first service in the shape of service ps} -constraints dockerd -body {
+  set d [::trails::di::get DockerService]
+  if {[catch {$d services} rows] || ![llength $rows]} { return 1 }
+  set ok 1
+  foreach t [$d tasks [dict get [lindex $rows 0] name]] {
+    if {[lsort [dict keys $t]] ne {currentState desiredState err id image name node ports}} { set ok 0 }
+  }
+  set ok
+} -result 1
+
+test dockerd_unknown_service {404 of dockerd as an error DOCKER 404} -constraints dockerd -body {
+  catch {[::trails::di::get DockerService] service_rm nao-existe-xyz} err opts
+  lindex [dict get $opts -errorcode] 0
+} -result DOCKER
+
+test api_docker_cmdresult {an action that fails: CmdResult with error in data} -constraints dockerd -setup setup_db -body {
+  lassign [api GET /api/docker/service/rm/nao-existe-xyz] st d
+  list $st [dict get $d data error] [expr {[llength [dict get $d data messages]] > 0}]
+} -result {200 true 1}
+
+test api_cookie_only {/api ignores the cookie alone (GETs that change the swarm)} -setup setup_db -body {
+  set r [request POST /login -json {{"username":"admin@swarm.test","password":"secret-12345"}} -accept application/json]
+  regexp {trails_session=([^;]+)} [dict get $r headers Set-Cookie] -> cookie
+  dict get [request GET /api/docker/stack/rm/web -accept application/json -headers [dict create Cookie trails_session=$cookie]] status
+} -result 401
+
+# ---- CodeBuild (stub)
+
+test build_datetime {ISO with zone, Z, seconds} -body {
+  set b [::trails::di::get AppBuildService]
+  set utc [clock format [clock scan "2026-12-18 20:00:00" -timezone :UTC] -format "%Y-%m-%d %H:%M:%S"]
+  list [expr {[$b datetime 2026-12-18T20:00:00.5Z] eq $utc}] \
+    [expr {[$b datetime 2026-12-18T17:00:00-03:00] eq $utc}] \
+    [expr {[$b datetime [clock scan "2026-12-18 20:00:00" -timezone :UTC].7] eq $utc}] [$b datetime ""]
+} -result {1 1 1 {}}
+
+test build_start {StartBuild with the variables; the build, the app building} -setup {
+  setup_db
+  stub_codebuild
+} -body {
+  lassign [api GET /api/aws/build/start/$::app] st d
+  lassign [lindex $::calls 0] service target region body
+  set overrides [dict get [::sjson::json2dict $body] environmentVariablesOverride]
+  set vars [concat {*}[lmap e $overrides { list [dict get $e name] [dict get $e value] }]]
+  set a [::domain::App find {id = :id} [dict create id $::app]]
+  set building [$a prop building]
+  $a destroy
+  lassign [api GET /api/aws/build/start/$::app] st2 d2
+  list $st [dict get $d data buildId] [dict get $d data appVersionTag] [dict get $d data currentPhase] \
+    $target $region [dict get $vars IMAGE_TAG] [dict get $vars NODE_ENV] [dict get $vars X] [dict get $vars IMAGE_REPO_NAME] \
+    $building $st2 [dict keys [dict get $d2 errors]]
+} -cleanup unstub_codebuild -result {201 loja_build:abc-123 1.10 IN_PROGRESS CodeBuild_20161006.StartBuild sa-east-1 1.10 production 1 loja-repo 1 422 building}
+
+test build_succeeded {COMPLETED/SUCCEEDED: the app takes the version} -setup {
+  setup_db
+  stub_codebuild
+} -body {
+  lassign [api GET /api/aws/build/start/$::app] st d
+  set id [dict get $d data id]
+  set ::phase COMPLETED
+  set ::status SUCCEEDED
+  set n [[::trails::di::get AppBuildService] refresh_running]
+  lassign [api GET /api/aws/build/$id] - b
+  set a [::domain::App find {id = :id} [dict create id $::app]]
+  set r [list $n [dict get $b data buildStatus] [expr {[dict get $b data endTime] ne ""}] [$a prop version_tag] [$a prop building] [expr {[$a prop last_build_at] ne ""}]]
+  $a destroy
+  set r
+} -cleanup unstub_codebuild -result {1 SUCCEEDED 1 1.10 0 1}
+
+test build_stopped {StopBuild: the app leaves building, the version stays} -setup {
+  setup_db
+  stub_codebuild
+} -body {
+  lassign [api GET /api/aws/build/start/$::app] st d
+  lassign [api GET /api/aws/build/stop/[dict get $d data id]] s2 d2
+  set a [::domain::App find {id = :id} [dict create id $::app]]
+  set r [list $s2 [dict get $d2 data buildStatus] [$a prop version_tag] [$a prop building]]
+  $a destroy
+  set r
+} -cleanup unstub_codebuild -result {200 STOPPED 1.09 0}
+
+test build_aws_error {an error of AWS: 502 with the message} -setup {
+  setup_db
+  rename ::aws::json_call ::aws::json_call_real
+  proc ::aws::json_call {args} {
+    return -code error -errorcode {AWS 400 ResourceNotFoundException} "CodeBuild_20161006.StartBuild: Project cannot be found"
+  }
+} -body {
+  lassign [api GET /api/aws/build/start/$::app] st d
+  list $st [dict get $d message]
+} -cleanup {
+  rename ::aws::json_call ""
+  rename ::aws::json_call_real ::aws::json_call
+} -result {502 {aws: CodeBuild_20161006.StartBuild: Project cannot be found}}
+
+# ---- reports (S3 stub)
+
+proc stub_s3 {} {
+  rename ::aws::s3_get ::aws::s3_get_real
+  rename ::aws::s3_list ::aws::s3_list_real
+  proc ::aws::s3_get {uri} {
+    dict get {
+      s3://b/r/sales.json {[{"a":1},{"a":2}]}
+      s3://b/r/line-01.csv "2026-01-01,x,1,10\n"
+      s3://b/r/line-02.csv "2026-01-02,x,2,10\nbad line\n"
+      s3://b/r/pie.csv "a,1,3\nb,2,3\n"
+    } $uri
+  }
+  proc ::aws::s3_list {uri} { list r/line-02.csv r/line-01.csv r/pie.csv r/ }
+}
+
+proc unstub_s3 {} {
+  foreach p {s3_get s3_list} {
+    rename ::aws::$p ""
+    rename ::aws::${p}_real ::aws::$p
+  }
+}
+
+proc new_stat {uri type} {
+  lassign [api POST /api/stats [format {{"description":"d","aws_s3_uri":"%s","type":"%s"}} $uri $type]] st d
+  dict get $d data id
+}
+
+test stats_reports {report (JSON), line-chart with * (the objects in order), pie-chart} -setup {
+  setup_db
+  stub_s3
+} -body {
+  lassign [api GET /api/stats/report/[new_stat s3://b/r/sales.json json]] s1 d1
+  lassign [api GET /api/stats/line-chart/[new_stat s3://b/r/line-* line]] s2 d2
+  lassign [api GET /api/stats/pie-chart/[new_stat s3://b/r/pie.csv pie]] s3 d3
+  lassign [api GET /api/stats/report/999999] s4 d4
+  list $s1 [dict get $d1 data] $s2 [lmap x [dict get $d2 data] { dict get $x timestamp }] [dict get [lindex [dict get $d2 data] 1] value] \
+    $s3 [lmap x [dict get $d3 data] { dict get $x label }] $s4
+} -cleanup unstub_s3 -result {200 {{a 1} {a 2}} 200 {2026-01-01_ 2026-01-02_} 2.0 200 {a b} 404}
+
+cleanupTests

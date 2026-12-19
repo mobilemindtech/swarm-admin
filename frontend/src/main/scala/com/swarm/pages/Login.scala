@@ -2,7 +2,7 @@ package com.swarm.pages
 
 import com.raquo.laminar.api.L.*
 import com.swarm.api.ApiAuth
-import com.swarm.services.AuthService.UserLogin
+import com.swarm.services.AuthService.{OtpRequired, UserLogin}
 import com.swarm.services.{AuthService, Router}
 
 import scala.concurrent.ExecutionContext.Implicits.global
@@ -23,15 +23,11 @@ object Login:
 
   private def login(u: UserLogin) =
     AuthService.login(u).onComplete {
-      case Success(_)   => Router.home()
-      case Failure(err) => message.update(_ => Some(s"${err.getMessage}"))
-    }
-
-  private def checkAuthenticator =
-    ApiAuth.authenticatorStatus.onComplete {
-      case Success(resp) =>
-        if resp.enabled
-        then useAuthenticator.update(_ => Some(true))
+      case Success(_) => Router.home()
+      case Failure(err: OtpRequired) =>
+        // the code field, only for the users with an authenticator
+        useAuthenticator.update(_ => Some(true))
+        message.update(_ => Some(err.getMessage))
       case Failure(err) => message.update(_ => Some(s"${err.getMessage}"))
     }
   private def inputCode =
@@ -46,7 +42,6 @@ object Login:
     )
   def node() =
     div(
-      onMountCallback(_ => checkAuthenticator),
       cls("row"),
       div(
         cls("col-xs-12 col-md-4 offset-md-4"),
@@ -82,7 +77,7 @@ object Login:
               )
             )
           ),
-          child.maybe <-- useAuthenticator.signal.map(_ => Some(inputCode)),
+          child.maybe <-- useAuthenticator.signal.map(_.filter(identity).map(_ => inputCode)),
           div(
             button(
               "ENTER",

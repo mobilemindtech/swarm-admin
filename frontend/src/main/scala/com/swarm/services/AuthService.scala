@@ -15,6 +15,8 @@ import scala.util.{Failure, Success}
 object AuthService:
 
   class AuthException(message: String) extends RuntimeException(message)
+  // the user has an authenticator: the login needs its code
+  class OtpRequired(message: String) extends AuthException(message)
   case class UserAuth()
 
   case class UserLogin(username: String = "", password: String = "", code: String = ""):
@@ -40,8 +42,10 @@ object AuthService:
   private val CookieExpirationName = "SwarmAdminTokenExpiration"
 
   def logout(): Unit =
-    Cookie.clearAll()
-    Router.login()
+    ApiAuth.logout().onComplete { _ =>
+      Cookie.clearAll()
+      Router.login()
+    }
 
   def login(u: UserLogin): Future[Unit] =
     val p = Promise[Unit]()
@@ -49,7 +53,8 @@ object AuthService:
       .login(u.username, u.password, u.code)
       .onComplete {
         case Success(r) =>
-          if r.error.nonEmpty then p.failure(AuthException(r.error.get))
+          if r.otpRequired then p.failure(OtpRequired(r.error.getOrElse("enter the code of the authenticator")))
+          else if r.error.nonEmpty then p.failure(AuthException(r.error.get))
           else
             pesistAuthToken(r)
             p.success(())
@@ -70,7 +75,7 @@ object AuthService:
     window.setInterval(() => authCheck(cb), 1000 * 60)
 
   def pesistAuthToken(r: ApiAuthResult) =
-    Option[(Option[String], Option[Long])]((r.token, r.expires_at))
+    Option[(Option[String], Option[Long])]((r.token, r.expiresAt))
       .filter((x, y) => x.nonEmpty && y.nonEmpty)
       .map((x, y) => (x.get, y.get))
       .foreach((token, expires) =>

@@ -1,0 +1,104 @@
+#!/usr/bin/env bash
+# swarm-adm: the commands of the installed app, as the user of the service
+# and with its configuration (/etc/swarm-adm/swarm-adm.env).
+#
+#   swarm-adm user add cloud4s -roles cli     users (asks the password)
+#   swarm-adm user list | passwd NAME | totp NAME -off | ...
+#   swarm-adm migrate status                  migrations
+#   swarm-adm import -json dump.json          import of the codebuild-app
+#   swarm-adm aws-check -project NAME         read-only check of the AWS
+#   swarm-adm status | restart | logs         the service
+#   swarm-adm version | releases | rollback
+#   swarm-adm app <command of ./app.tcl>      any other command of the app
+#
+# The directories come from SWARM_ADM_HOME (/opt/swarm-adm), SWARM_ADM_ETC
+# (/etc/swarm-adm), SWARM_ADM_DATA (/var/lib/swarm-adm) and SWARM_ADM_USER
+# (swarm-adm), the same of install.sh.
+
+set -euo pipefail
+
+HOME_DIR=${SWARM_ADM_HOME:-/opt/swarm-adm}
+ETC_DIR=${SWARM_ADM_ETC:-/etc/swarm-adm}
+DATA_DIR=${SWARM_ADM_DATA:-/var/lib/swarm-adm}
+SVC_USER=${SWARM_ADM_USER:-swarm-adm}
+ENV_FILE="$ETC_DIR/swarm-adm.env"
+# SWARM_ADM_RELEASE: another release (install.sh migrates the new one with it)
+CURRENT=${SWARM_ADM_RELEASE:-$HOME_DIR/current}
+
+die() { echo "error: $*" >&2; exit 1; }
+
+# KEY=value lines, as systemd reads them (no shell: a value is not run)
+load_env() {
+  [ -r "$ENV_FILE" ] || die "cannot read $ENV_FILE (run with sudo?)"
+  local line key value
+  while IFS= read -r line || [ -n "$line" ]; do
+    line=${line%$'\r'}
+    case "$line" in ''|'#'*|';'*) continue ;; esac
+    key=${line%%=*}
+    value=${line#*=}
+    key=${key//[[:space:]]/}
+    [[ "$key" =~ ^[A-Za-z_][A-Za-z0-9_]*$ ]] || continue
+    export "$key=$value"
+  done < "$ENV_FILE"
+  export HOME="$DATA_DIR"
+}
+
+tclsh_bin() {
+  command -v tclsh9.0 || command -v tclsh9 || die "tclsh9.0 not found"
+}
+
+# runs in the current release, as the user of the service, with the
+# configuration in the environment (not in the arguments: ps shows those)
+in_app() {
+  [ -e "$CURRENT/app.tcl" ] || die "no release installed in $CURRENT"
+  load_env
+  local tclsh
+  tclsh=$(tclsh_bin)
+  cd "$CURRENT"
+  if [ "$(id -un)" = "$SVC_USER" ]; then
+    exec "$tclsh" "$@"
+  elif [ "$(id -u)" = 0 ]; then
+    exec runuser -u "$SVC_USER" -- "$tclsh" "$@"
+  else
+    die "run as root (sudo) or as $SVC_USER"
+  fi
+}
+
+cmd=${1:-help}
+[ $# -gt 0 ] && shift
+
+case "$cmd" in
+  user|migrate|routes|jobs)
+    # the commands of ./app.tcl that take the environment after the name
+    in_app ./app.tcl "$cmd" prod "$@" ;;
+  app)
+    in_app ./app.tcl "$@" ;;
+  import)
+    in_app ./bin/import-codebuild-app.tcl -env prod "$@" ;;
+  aws-check)
+    in_app ./bin/aws-check.tcl -env prod "$@" ;;
+  status)
+    systemctl status swarm-adm --no-pager || true
+    echo
+    echo "release: $(cat "$CURRENT/VERSION" 2>/dev/null || echo none)" ;;
+  restart)
+    systemctl restart swarm-adm ;;
+  logs)
+    exec journalctl -u swarm-adm -n 200 -f "$@" ;;
+  version)
+    cat "$CURRENT/VERSION" 2>/dev/null || die "no release installed" ;;
+  releases)
+    cur=$(readlink -f "$CURRENT" 2>/dev/null || true)
+    for d in $(ls -1d "$HOME_DIR"/releases/*/ 2>/dev/null | sort); do
+      d=${d%/}
+      if [ "$d" = "$cur" ]; then echo "* $(basename "$d")"; else echo "  $(basename "$d")"; fi
+    done ;;
+  rollback)
+    script="$CURRENT/deploy/install.sh"
+    [ -x "$script" ] || die "install.sh not found in the current release"
+    exec "$script" --rollback "$@" ;;
+  help|-h|--help)
+    sed -n '2,19p' "$0" | sed 's/^# \{0,1\}//' ;;
+  *)
+    die "unknown command: $cmd (swarm-adm help)" ;;
+esac
