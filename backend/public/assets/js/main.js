@@ -8879,7 +8879,7 @@ function $p_Lcom_swarm_pages_services_ServiceLS$__viewMode__Lcom_raquo_laminar_n
   return $x_7.apply__sci_Seq__Lcom_raquo_laminar_nodes_ReactiveHtmlElement($ct_sjsr_WrappedVarArgs__sjs_js_Array__(new $c_sjsr_WrappedVarArgs(), array$4));
 }
 function $p_Lcom_swarm_pages_services_ServiceLS$__items__Lcom_raquo_laminar_nodes_ReactiveHtmlElement($thiz) {
-  var $x_4 = $n($n($m_Lcom_raquo_laminar_api_package$().Lcom_raquo_laminar_api_package$__f_L).div__Lcom_raquo_laminar_tags_HtmlTag());
+  var $x_2 = $n($n($m_Lcom_raquo_laminar_api_package$().Lcom_raquo_laminar_api_package$__f_L).div__Lcom_raquo_laminar_tags_HtmlTag());
   var this$3 = $n($m_Lcom_raquo_laminar_api_package$().Lcom_raquo_laminar_api_package$__f_L);
   var fn = new $c_sr_AbstractFunction1_$$Lambda$7afc3dd0acc1681fb022ef921c83979087aaa919(((_$8$3) => {
     $as_Lcom_raquo_laminar_lifecycle_MountContext(_$8$3);
@@ -8887,57 +8887,162 @@ function $p_Lcom_swarm_pages_services_ServiceLS$__items__Lcom_raquo_laminar_node
   }));
   $n($m_Lcom_raquo_laminar_api_package$().Lcom_raquo_laminar_api_package$__f_L);
   var ignoreAlreadyMounted = false;
-  var x0$4 = $f_Lcom_raquo_laminar_api_MountHooks__onMountCallback__F1__Z__Lcom_raquo_laminar_modifiers_Modifier(this$3, fn, ignoreAlreadyMounted);
+  var x0$2 = $f_Lcom_raquo_laminar_api_MountHooks__onMountCallback__F1__Z__Lcom_raquo_laminar_modifiers_Modifier(this$3, fn, ignoreAlreadyMounted);
   var this$4 = $n($n($m_Lcom_raquo_laminar_api_package$().Lcom_raquo_laminar_api_package$__f_L).Lcom_raquo_laminar_api_package$$anon$1__f_cls);
-  var x1$1 = this$4.$colon$eq__T__Lcom_raquo_laminar_modifiers_CompositeKeySetter("row");
+  var x1 = this$4.$colon$eq__T__Lcom_raquo_laminar_modifiers_CompositeKeySetter("service-boxes");
   $n($m_Lcom_raquo_laminar_api_package$().Lcom_raquo_laminar_api_package$__f_L);
   var childrenSource = $f_Lcom_raquo_airstream_state_StrictSignal__map__F1__Lcom_raquo_airstream_state_StrictSignal($n($n($thiz.Lcom_swarm_pages_services_ServiceLS$__f_com$swarm$pages$services$ServiceLS$$$servicesVar).signal__Lcom_raquo_airstream_state_StrictSignal()), new $c_sr_AbstractFunction1_$$Lambda$7afc3dd0acc1681fb022ef921c83979087aaa919(((_$9$2) => {
     var _$9 = $as_sci_List(_$9$2);
-    var this$16 = $n(_$9);
+    var this$7 = $n(_$9);
     var f = ((v$2) => {
       var v = $as_Lcom_swarm_models_Service(v$2);
-      var $x_2 = $n($n($m_Lcom_raquo_laminar_api_package$().Lcom_raquo_laminar_api_package$__f_L).div__Lcom_raquo_laminar_tags_HtmlTag());
-      var this$7 = $n($n($m_Lcom_raquo_laminar_api_package$().Lcom_raquo_laminar_api_package$__f_L).Lcom_raquo_laminar_api_package$$anon$1__f_cls);
-      var x0$1 = this$7.$colon$eq__T__Lcom_raquo_laminar_modifiers_CompositeKeySetter("col-md-2 col-6");
-      var this$8 = $n($n($m_Lcom_raquo_laminar_api_package$().Lcom_raquo_laminar_api_package$__f_L).styleAttr__Lcom_raquo_laminar_keys_HtmlAttr());
-      var x1 = $f_Lcom_raquo_laminar_keys_SimpleKey__$colon$eq__O__Lcom_raquo_laminar_modifiers_SimpleKeySetter(this$8, "background-color: #222; padding: 10px;");
-      var $x_1 = $n($n($m_Lcom_raquo_laminar_api_package$().Lcom_raquo_laminar_api_package$__f_L).h4__Lcom_raquo_laminar_tags_HtmlTag());
-      $n($m_Lcom_raquo_laminar_api_package$().Lcom_raquo_laminar_api_package$__f_L);
-      var value = $n(v).Lcom_swarm_models_Service__f_name;
-      var r = $m_Lcom_raquo_laminar_modifiers_RenderableText$().Lcom_raquo_laminar_modifiers_RenderableText$__f_stringRenderable;
-      var x0 = $m_Lcom_raquo_laminar_nodes_TextNode$().apply__O__Lcom_raquo_laminar_modifiers_RenderableText__Lcom_raquo_laminar_nodes_TextNode(value, r);
-      var array = [x0];
-      var x2 = $x_1.apply__sci_Seq__Lcom_raquo_laminar_nodes_ReactiveHtmlElement($ct_sjsr_WrappedVarArgs__sjs_js_Array__(new $c_sjsr_WrappedVarArgs(), array));
-      var array$1 = [x0$1, x1, x2];
-      return $x_2.apply__sci_Seq__Lcom_raquo_laminar_nodes_ReactiveHtmlElement($ct_sjsr_WrappedVarArgs__sjs_js_Array__(new $c_sjsr_WrappedVarArgs(), array$1));
+      return $p_Lcom_swarm_pages_services_ServiceLS$__box__Lcom_swarm_models_Service__Lcom_raquo_laminar_nodes_ReactiveHtmlElement($thiz, v);
     });
-    if ((this$16 === $m_sci_Nil$())) {
-      var $x_3 = $m_sci_Nil$();
+    if ((this$7 === $m_sci_Nil$())) {
+      var $x_1 = $m_sci_Nil$();
     } else {
-      var x0$2 = this$16.head__O();
-      var h = new $c_sci_$colon$colon(f(x0$2), $m_sci_Nil$());
+      var x0 = this$7.head__O();
+      var h = new $c_sci_$colon$colon(f(x0), $m_sci_Nil$());
       var t = h;
-      var rest = $as_sci_List(this$16.tail__O());
+      var rest = $as_sci_List(this$7.tail__O());
       while ((rest !== $m_sci_Nil$())) {
-        var x0$3 = $n(rest).head__O();
-        var nx = new $c_sci_$colon$colon(f(x0$3), $m_sci_Nil$());
+        var x0$1 = $n(rest).head__O();
+        var nx = new $c_sci_$colon$colon(f(x0$1), $m_sci_Nil$());
         $n(t).sci_$colon$colon__f_next = nx;
         t = nx;
         rest = $as_sci_List($n(rest).tail__O());
       }
-      var $x_3 = h;
+      var $x_1 = h;
     }
-    return $as_sci_List($x_3);
+    return $as_sci_List($x_1);
   })));
-  var x2$1 = $m_Lcom_raquo_laminar_inserters_ChildrenInserter$().apply__Lcom_raquo_airstream_core_Observable__Lcom_raquo_laminar_modifiers_RenderableSeq__Lcom_raquo_laminar_modifiers_RenderableNode__O__Lcom_raquo_laminar_inserters_DynamicInserter($n(childrenSource), $m_Lcom_raquo_laminar_modifiers_RenderableSeq$collectionSeqRenderable$(), $m_Lcom_raquo_laminar_modifiers_RenderableNode$().Lcom_raquo_laminar_modifiers_RenderableNode$__f_nodeRenderable, (void 0));
-  var array$2 = [x0$4, x1$1, x2$1];
+  var x2 = $m_Lcom_raquo_laminar_inserters_ChildrenInserter$().apply__Lcom_raquo_airstream_core_Observable__Lcom_raquo_laminar_modifiers_RenderableSeq__Lcom_raquo_laminar_modifiers_RenderableNode__O__Lcom_raquo_laminar_inserters_DynamicInserter($n(childrenSource), $m_Lcom_raquo_laminar_modifiers_RenderableSeq$collectionSeqRenderable$(), $m_Lcom_raquo_laminar_modifiers_RenderableNode$().Lcom_raquo_laminar_modifiers_RenderableNode$__f_nodeRenderable, (void 0));
+  var array = [x0$2, x1, x2];
+  return $x_2.apply__sci_Seq__Lcom_raquo_laminar_nodes_ReactiveHtmlElement($ct_sjsr_WrappedVarArgs__sjs_js_Array__(new $c_sjsr_WrappedVarArgs(), array));
+}
+function $p_Lcom_swarm_pages_services_ServiceLS$__box__Lcom_swarm_models_Service__Lcom_raquo_laminar_nodes_ReactiveHtmlElement($thiz, v) {
+  var status = $n(v).status__Lcom_swarm_models_ServiceStatus();
+  var $x_6 = $n($n($m_Lcom_raquo_laminar_api_package$().Lcom_raquo_laminar_api_package$__f_L).div__Lcom_raquo_laminar_tags_HtmlTag());
+  var this$1 = $n($n($m_Lcom_raquo_laminar_api_package$().Lcom_raquo_laminar_api_package$__f_L).Lcom_raquo_laminar_api_package$$anon$1__f_cls);
+  var items = ("service-box " + $n(status).Lcom_swarm_models_ServiceStatus__f_css);
+  var x0$6 = this$1.$colon$eq__T__Lcom_raquo_laminar_modifiers_CompositeKeySetter(items);
+  var $x_3 = $n($n($m_Lcom_raquo_laminar_api_package$().Lcom_raquo_laminar_api_package$__f_L).div__Lcom_raquo_laminar_tags_HtmlTag());
+  var this$2 = $n($n($m_Lcom_raquo_laminar_api_package$().Lcom_raquo_laminar_api_package$__f_L).Lcom_raquo_laminar_api_package$$anon$1__f_cls);
+  var x0$2 = this$2.$colon$eq__T__Lcom_raquo_laminar_modifiers_CompositeKeySetter("service-box-head");
+  var $x_1 = $n($n($m_Lcom_raquo_laminar_api_package$().Lcom_raquo_laminar_api_package$__f_L).a__Lcom_raquo_laminar_tags_HtmlTag());
+  var this$3 = $n($n($m_Lcom_raquo_laminar_api_package$().Lcom_raquo_laminar_api_package$__f_L).href__Lcom_raquo_laminar_keys_HtmlAttr());
+  var value = ("/docker/service/ps/" + $n(v).Lcom_swarm_models_Service__f_id);
+  var x0 = $f_Lcom_raquo_laminar_keys_SimpleKey__$colon$eq__O__Lcom_raquo_laminar_modifiers_SimpleKeySetter(this$3, value);
+  var this$4 = $n($n($m_Lcom_raquo_laminar_api_package$().Lcom_raquo_laminar_api_package$__f_L).title__Lcom_raquo_laminar_keys_HtmlProp());
+  var value$1 = $n(v).Lcom_swarm_models_Service__f_name;
+  var x1 = $f_Lcom_raquo_laminar_keys_SimpleKey__$colon$eq__O__Lcom_raquo_laminar_modifiers_SimpleKeySetter(this$4, value$1);
+  $n($m_Lcom_raquo_laminar_api_package$().Lcom_raquo_laminar_api_package$__f_L);
+  var value$2 = $n(v).Lcom_swarm_models_Service__f_name;
+  var r = $m_Lcom_raquo_laminar_modifiers_RenderableText$().Lcom_raquo_laminar_modifiers_RenderableText$__f_stringRenderable;
+  var x2 = $m_Lcom_raquo_laminar_nodes_TextNode$().apply__O__Lcom_raquo_laminar_modifiers_RenderableText__Lcom_raquo_laminar_nodes_TextNode(value$2, r);
+  var array = [x0, x1, x2];
+  var x1$2 = $x_1.apply__sci_Seq__Lcom_raquo_laminar_nodes_ReactiveHtmlElement($ct_sjsr_WrappedVarArgs__sjs_js_Array__(new $c_sjsr_WrappedVarArgs(), array));
+  var $x_2 = $n($n($m_Lcom_raquo_laminar_api_package$().Lcom_raquo_laminar_api_package$__f_L).span__Lcom_raquo_laminar_tags_HtmlTag());
+  var this$9 = $n($n($m_Lcom_raquo_laminar_api_package$().Lcom_raquo_laminar_api_package$__f_L).Lcom_raquo_laminar_api_package$$anon$1__f_cls);
+  var x0$1 = this$9.$colon$eq__T__Lcom_raquo_laminar_modifiers_CompositeKeySetter("service-status");
+  $n($m_Lcom_raquo_laminar_api_package$().Lcom_raquo_laminar_api_package$__f_L);
+  var value$3 = $n(status).Lcom_swarm_models_ServiceStatus__f_label;
+  var r$1 = $m_Lcom_raquo_laminar_modifiers_RenderableText$().Lcom_raquo_laminar_modifiers_RenderableText$__f_stringRenderable;
+  var x1$1 = $m_Lcom_raquo_laminar_nodes_TextNode$().apply__O__Lcom_raquo_laminar_modifiers_RenderableText__Lcom_raquo_laminar_nodes_TextNode(value$3, r$1);
+  var array$1 = [x0$1, x1$1];
+  var x2$1 = $x_2.apply__sci_Seq__Lcom_raquo_laminar_nodes_ReactiveHtmlElement($ct_sjsr_WrappedVarArgs__sjs_js_Array__(new $c_sjsr_WrappedVarArgs(), array$1));
+  var array$2 = [x0$2, x1$2, x2$1];
+  var x1$4 = $x_3.apply__sci_Seq__Lcom_raquo_laminar_nodes_ReactiveHtmlElement($ct_sjsr_WrappedVarArgs__sjs_js_Array__(new $c_sjsr_WrappedVarArgs(), array$2));
+  var x2$2 = $p_Lcom_swarm_pages_services_ServiceLS$__boxLine__T__s_Option__Lcom_raquo_laminar_nodes_ReactiveHtmlElement($thiz, "image", $n(v).imageName__s_Option());
+  var x3 = $p_Lcom_swarm_pages_services_ServiceLS$__boxLine__T__s_Option__Lcom_raquo_laminar_nodes_ReactiveHtmlElement($thiz, "version", $n(v).imageVersion__s_Option());
+  var x4 = $p_Lcom_swarm_pages_services_ServiceLS$__boxLine__T__s_Option__Lcom_raquo_laminar_nodes_ReactiveHtmlElement($thiz, "node", $n(v).Lcom_swarm_models_Service__f_node);
+  var x5 = $p_Lcom_swarm_pages_services_ServiceLS$__boxLine__T__s_Option__Lcom_raquo_laminar_nodes_ReactiveHtmlElement($thiz, "replicas", $n(v).Lcom_swarm_models_Service__f_replicas);
+  var x6 = $p_Lcom_swarm_pages_services_ServiceLS$__boxLine__T__s_Option__Lcom_raquo_laminar_nodes_ReactiveHtmlElement($thiz, "ports", $n(v).Lcom_swarm_models_Service__f_ports);
+  var x7 = $p_Lcom_swarm_pages_services_ServiceLS$__boxLine__T__s_Option__Lcom_raquo_laminar_nodes_ReactiveHtmlElement($thiz, "desired", $n(v).Lcom_swarm_models_Service__f_desiredState);
+  var x8 = $p_Lcom_swarm_pages_services_ServiceLS$__boxLine__T__s_Option__Lcom_raquo_laminar_nodes_ReactiveHtmlElement($thiz, "current", $n(v).Lcom_swarm_models_Service__f_currentState);
+  var this$31 = $n($m_Lcom_raquo_laminar_api_package$().Lcom_raquo_laminar_api_package$__f_L);
+  var this$17 = $n($n(v).Lcom_swarm_models_Service__f_err);
+  if (this$17.isEmpty__Z()) {
+    var $x_4 = true;
+  } else {
+    var x0$3 = this$17.get__O();
+    var _$10 = $as_T(x0$3);
+    $m_sc_StringOps$();
+    var this$20 = $n(_$10);
+    var $x_4 = (!(this$20 === ""));
+  }
+  if ($x_4) {
+    var this$21 = this$17;
+  } else {
+    var this$21 = $m_s_None$();
+  }
+  if (this$21.isEmpty__Z()) {
+    var modifiers = $m_s_None$();
+  } else {
+    var x0$4 = this$21.get__O();
+    var e = $as_T(x0$4);
+    var $x_5 = $n($n($m_Lcom_raquo_laminar_api_package$().Lcom_raquo_laminar_api_package$__f_L).div__Lcom_raquo_laminar_tags_HtmlTag());
+    var this$22 = $n($n($m_Lcom_raquo_laminar_api_package$().Lcom_raquo_laminar_api_package$__f_L).Lcom_raquo_laminar_api_package$$anon$1__f_cls);
+    var x0$5 = this$22.$colon$eq__T__Lcom_raquo_laminar_modifiers_CompositeKeySetter("service-box-err");
+    $n($m_Lcom_raquo_laminar_api_package$().Lcom_raquo_laminar_api_package$__f_L);
+    var r$2 = $m_Lcom_raquo_laminar_modifiers_RenderableText$().Lcom_raquo_laminar_modifiers_RenderableText$__f_stringRenderable;
+    var x1$3 = $m_Lcom_raquo_laminar_nodes_TextNode$().apply__O__Lcom_raquo_laminar_modifiers_RenderableText__Lcom_raquo_laminar_nodes_TextNode(e, r$2);
+    var array$3 = [x0$5, x1$3];
+    var value$4 = $x_5.apply__sci_Seq__Lcom_raquo_laminar_nodes_ReactiveHtmlElement($ct_sjsr_WrappedVarArgs__sjs_js_Array__(new $c_sjsr_WrappedVarArgs(), array$3));
+    var modifiers = new $c_s_Some(value$4);
+  }
+  var asModifier = new $c_sr_AbstractFunction1_$$Lambda$7afc3dd0acc1681fb022ef921c83979087aaa919(((component$2) => {
+    var component = $as_Lcom_raquo_laminar_nodes_ReactiveHtmlElement(component$2);
+    $n($m_Lcom_raquo_laminar_api_package$().Lcom_raquo_laminar_api_package$__f_L);
+    var r$3 = $m_Lcom_raquo_laminar_modifiers_RenderableNode$().Lcom_raquo_laminar_modifiers_RenderableNode$__f_nodeRenderable;
+    $n(r$3);
+    return component;
+  }));
+  var renderableSeq = $m_Lcom_raquo_laminar_modifiers_RenderableSeq$optionRenderable$();
+  var x9 = $f_Lcom_raquo_laminar_api_Implicits__seqToModifier__O__F1__Lcom_raquo_laminar_modifiers_RenderableSeq__Lcom_raquo_laminar_modifiers_Modifier(this$31, modifiers, asModifier, renderableSeq);
+  var array$4 = [x0$6, x1$4, x2$2, x3, x4, x5, x6, x7, x8, x9];
+  return $x_6.apply__sci_Seq__Lcom_raquo_laminar_nodes_ReactiveHtmlElement($ct_sjsr_WrappedVarArgs__sjs_js_Array__(new $c_sjsr_WrappedVarArgs(), array$4));
+}
+function $p_Lcom_swarm_pages_services_ServiceLS$__boxLine__T__s_Option__Lcom_raquo_laminar_nodes_ReactiveHtmlElement($thiz, label, value) {
+  var $x_4 = $n($n($m_Lcom_raquo_laminar_api_package$().Lcom_raquo_laminar_api_package$__f_L).div__Lcom_raquo_laminar_tags_HtmlTag());
+  var this$1 = $n($n($m_Lcom_raquo_laminar_api_package$().Lcom_raquo_laminar_api_package$__f_L).Lcom_raquo_laminar_api_package$$anon$1__f_cls);
+  var x0$3 = this$1.$colon$eq__T__Lcom_raquo_laminar_modifiers_CompositeKeySetter("service-box-line");
+  var $x_1 = $n($n($m_Lcom_raquo_laminar_api_package$().Lcom_raquo_laminar_api_package$__f_L).span__Lcom_raquo_laminar_tags_HtmlTag());
+  $n($m_Lcom_raquo_laminar_api_package$().Lcom_raquo_laminar_api_package$__f_L);
+  var r = $m_Lcom_raquo_laminar_modifiers_RenderableText$().Lcom_raquo_laminar_modifiers_RenderableText$__f_stringRenderable;
+  var x0 = $m_Lcom_raquo_laminar_nodes_TextNode$().apply__O__Lcom_raquo_laminar_modifiers_RenderableText__Lcom_raquo_laminar_nodes_TextNode(label, r);
+  var array = [x0];
+  var x1 = $x_1.apply__sci_Seq__Lcom_raquo_laminar_nodes_ReactiveHtmlElement($ct_sjsr_WrappedVarArgs__sjs_js_Array__(new $c_sjsr_WrappedVarArgs(), array));
+  var $x_3 = $n($n($m_Lcom_raquo_laminar_api_package$().Lcom_raquo_laminar_api_package$__f_L).span__Lcom_raquo_laminar_tags_HtmlTag());
+  $n($m_Lcom_raquo_laminar_api_package$().Lcom_raquo_laminar_api_package$__f_L);
+  var this$6 = $n(value);
+  if (this$6.isEmpty__Z()) {
+    var $x_2 = true;
+  } else {
+    var x0$1 = this$6.get__O();
+    var _$11 = $as_T(x0$1);
+    $m_sc_StringOps$();
+    var this$9 = $n(_$11);
+    var $x_2 = (!(this$9 === ""));
+  }
+  if ($x_2) {
+    var this$10 = this$6;
+  } else {
+    var this$10 = $m_s_None$();
+  }
+  var value$1 = (this$10.isEmpty__Z() ? "-" : this$10.get__O());
+  var r$1 = $m_Lcom_raquo_laminar_modifiers_RenderableText$().Lcom_raquo_laminar_modifiers_RenderableText$__f_stringRenderable;
+  var x0$2 = $m_Lcom_raquo_laminar_nodes_TextNode$().apply__O__Lcom_raquo_laminar_modifiers_RenderableText__Lcom_raquo_laminar_nodes_TextNode(value$1, r$1);
+  var array$1 = [x0$2];
+  var x2 = $x_3.apply__sci_Seq__Lcom_raquo_laminar_nodes_ReactiveHtmlElement($ct_sjsr_WrappedVarArgs__sjs_js_Array__(new $c_sjsr_WrappedVarArgs(), array$1));
+  var array$2 = [x0$3, x1, x2];
   return $x_4.apply__sci_Seq__Lcom_raquo_laminar_nodes_ReactiveHtmlElement($ct_sjsr_WrappedVarArgs__sjs_js_Array__(new $c_sjsr_WrappedVarArgs(), array$2));
 }
 function $p_Lcom_swarm_pages_services_ServiceLS$__tb__Lcom_raquo_laminar_nodes_ReactiveHtmlElement($thiz) {
   var $x_14 = $n($n($m_Lcom_raquo_laminar_api_package$().Lcom_raquo_laminar_api_package$__f_L).table__Lcom_raquo_laminar_tags_HtmlTag());
   var this$3 = $n($m_Lcom_raquo_laminar_api_package$().Lcom_raquo_laminar_api_package$__f_L);
-  var fn = new $c_sr_AbstractFunction1_$$Lambda$7afc3dd0acc1681fb022ef921c83979087aaa919(((_$10$3) => {
-    $as_Lcom_raquo_laminar_lifecycle_MountContext(_$10$3);
+  var fn = new $c_sr_AbstractFunction1_$$Lambda$7afc3dd0acc1681fb022ef921c83979087aaa919(((_$12$3) => {
+    $as_Lcom_raquo_laminar_lifecycle_MountContext(_$12$3);
     $p_Lcom_swarm_pages_services_ServiceLS$__apiSync__V($thiz);
   }));
   $n($m_Lcom_raquo_laminar_api_package$().Lcom_raquo_laminar_api_package$__f_L);
@@ -8990,9 +9095,9 @@ function $p_Lcom_swarm_pages_services_ServiceLS$__tb__Lcom_raquo_laminar_nodes_R
   var x2$1 = $x_4.apply__sci_Seq__Lcom_raquo_laminar_nodes_ReactiveHtmlElement($ct_sjsr_WrappedVarArgs__sjs_js_Array__(new $c_sjsr_WrappedVarArgs(), array$2));
   var $x_13 = $n($n($m_Lcom_raquo_laminar_api_package$().Lcom_raquo_laminar_api_package$__f_L).tbody__Lcom_raquo_laminar_tags_HtmlTag());
   $n($m_Lcom_raquo_laminar_api_package$().Lcom_raquo_laminar_api_package$__f_L);
-  var childrenSource = $f_Lcom_raquo_airstream_state_StrictSignal__map__F1__Lcom_raquo_airstream_state_StrictSignal($n($n($thiz.Lcom_swarm_pages_services_ServiceLS$__f_com$swarm$pages$services$ServiceLS$$$servicesVar).signal__Lcom_raquo_airstream_state_StrictSignal()), new $c_sr_AbstractFunction1_$$Lambda$7afc3dd0acc1681fb022ef921c83979087aaa919(((_$11$2) => {
-    var _$11 = $as_sci_List(_$11$2);
-    var this$63 = $n(_$11);
+  var childrenSource = $f_Lcom_raquo_airstream_state_StrictSignal__map__F1__Lcom_raquo_airstream_state_StrictSignal($n($n($thiz.Lcom_swarm_pages_services_ServiceLS$__f_com$swarm$pages$services$ServiceLS$$$servicesVar).signal__Lcom_raquo_airstream_state_StrictSignal()), new $c_sr_AbstractFunction1_$$Lambda$7afc3dd0acc1681fb022ef921c83979087aaa919(((_$13$2) => {
+    var _$13 = $as_sci_List(_$13$2);
+    var this$63 = $n(_$13);
     var f$1 = ((v$2) => {
       var v = $as_Lcom_swarm_models_Service(v$2);
       var $x_11 = $n($n($m_Lcom_raquo_laminar_api_package$().Lcom_raquo_laminar_api_package$__f_L).tr__Lcom_raquo_laminar_tags_HtmlTag());
@@ -9095,7 +9200,7 @@ function $c_Lcom_swarm_pages_services_ServiceLS$() {
   $n_Lcom_swarm_pages_services_ServiceLS$ = this;
   this.Lcom_swarm_pages_services_ServiceLS$__f_com$swarm$pages$services$ServiceLS$$$servicesVar = $n($n($m_Lcom_raquo_laminar_api_package$().Lcom_raquo_laminar_api_package$__f_L).Lcom_raquo_laminar_api_package$$anon$1__f_Var).apply__O__Lcom_raquo_airstream_state_Var($m_sci_Nil$());
   this.Lcom_swarm_pages_services_ServiceLS$__f_message = $n($n($m_Lcom_raquo_laminar_api_package$().Lcom_raquo_laminar_api_package$__f_L).Lcom_raquo_laminar_api_package$$anon$1__f_Var).apply__O__Lcom_raquo_airstream_state_Var($m_s_None$());
-  this.Lcom_swarm_pages_services_ServiceLS$__f_view = $n($n($m_Lcom_raquo_laminar_api_package$().Lcom_raquo_laminar_api_package$__f_L).Lcom_raquo_laminar_api_package$$anon$1__f_Var).apply__O__Lcom_raquo_airstream_state_Var($s_Lcom_swarm_pages_services_ServiceLS$View$__List__Lcom_swarm_pages_services_ServiceLS$View());
+  this.Lcom_swarm_pages_services_ServiceLS$__f_view = $n($n($m_Lcom_raquo_laminar_api_package$().Lcom_raquo_laminar_api_package$__f_L).Lcom_raquo_laminar_api_package$$anon$1__f_Var).apply__O__Lcom_raquo_airstream_state_Var($s_Lcom_swarm_pages_services_ServiceLS$View$__Large__Lcom_swarm_pages_services_ServiceLS$View());
 }
 $c_Lcom_swarm_pages_services_ServiceLS$.prototype = new $h_O();
 $c_Lcom_swarm_pages_services_ServiceLS$.prototype.constructor = $c_Lcom_swarm_pages_services_ServiceLS$;
@@ -10383,7 +10488,8 @@ $c_Lcom_swarm_util_Cookie$.prototype.setCookie__T__T__J__T__V = (function(key, v
     date.setTime(($uD(date.getTime()) + ((4.294967296E9 * expires_$_hi) + (expires_$_lo >>> 0.0))));
   }
   var expiresAt = $as_T(date.toUTCString());
-  document.cookie = ((((((key + "=") + value) + "; expires=") + expiresAt) + "; path=") + path);
+  var secure = (($as_T(window.location.protocol) === "https:") ? "; Secure" : "");
+  document.cookie = ((((((((key + "=") + value) + "; expires=") + expiresAt) + "; path=") + path) + "; SameSite=Strict") + secure);
 });
 $c_Lcom_swarm_util_Cookie$.prototype.getCookie__T__s_Option = (function(name) {
   var Cookie = $m_sc_StringOps$().r$extension__T__s_util_matching_Regex("([^=]+)=.+");
@@ -11941,6 +12047,58 @@ $c_jl_ThreadLocal.prototype.set__O__V = (function(o) {
 var $d_jl_ThreadLocal = new $TypeData().initClass($c_jl_ThreadLocal, "java.lang.ThreadLocal", ({
   jl_ThreadLocal: 1
 }));
+/** @constructor */
+function $c_jl_UnicodeData$() {
+  this.jl_UnicodeData$__f_dataRanges = null;
+  $n_jl_UnicodeData$ = this;
+  this.jl_UnicodeData$__f_dataRanges = $constArrUDiffs_I(2891, "D4u4_@_4|7^80003f3H0004u3y3t4i3|4^3z3o8m3d4s100004]300004`3m80003w3H0004v3j<j3f2Lu3eL^30t3f10|70^23|60^G]7|9]@^:|8^7|A^7|;]8^;|9^7|L^?|@^:|9^?|7^4`4y7^8`?y4_4|7^4{7_4|23|2<^7^4{?]9]7;^G|9^7|8^>|=]13^8@`3z8003<_3H0014]8000L]3H0008t?f1@t8001Gf3H000DtKf4t3f4t23h8008D]3H0004]58x?`4t4c6|80008a3H0003{<s3f3|@x7c100004t300003f;|4^3|4^9^6|1O|4^14^4=]7|7]8^<|2O^@|7u4f;|8^6|68^60|47x3gD^8w6L^1G|<2|4^4G|8a4qGg54s3y3i8y7{3c4c3N]1Fk5o2o5k6o5k6o5k1w10b3;x@b@p7e1<mHf;|8_3{8a9g1:o3u4e;j3O|4^1:^1B]6]J`18l?j:^1|<<p3j6^Jg4i3g:]={:_6s3g>]1|8a17y<t7f4p1Ge4m3r6^1|3J^1N]1;w8b;6^19|3x1Hf17y44^13{8u3y;i3y8c4q7h2J^6]7{6_11{6_9{6_>]3w8u1Ke4b34^;w8u3e4b1;xDb30s3gGx4m7mHcO|53|4_1:]1>]8g5sJ]J]2<_1z6J^4_2{9_;{10_={6_6z7^>]9|1:^6o7n18l3i4^1N^4_5u4bOx8b7x8b2Gx4bKx4b3x<b?x9c9_;{=w:e5u:e6z6x12e1u@b7x4b>^5w8f17y8r7nHn3{3h4p3k3w:c8_1u4bGx@b7x8b2Gx4bKx4b7x4b7x4b7x8c3w6e;{5wBc5w:c6]3w>c1wLb?x4b3xLf19z5|>^2o3e1:c8_1u4b13x4b;x4b2Gx4bKx4b7x4bCx9c9_;{Aw6c8_1u6e5{3w8b3x1Lb:^5w8f18l4_3cLb6^:];w6c4_5u4bOx8b7x8b2Gx4bKx4b7x4bCx9c9_3{4_3{=w:e5u:e5{3wLc6]4_1u@b7x4b>^5w8f18p3f4cGr1:c1|3x4bGx<b;x4b?x<b7x4b3x4b7x<b7x<b;x<b1?xBe7{4_5u>e9u6e9{3w8b3xJe1u1Hf18_<nG{4_3aFc4_;{1|Ox4b;x4b2Kx4b1Ox9c9]<_=u6c9w6c:]3wNc5w4b;x8b3x8b:^5w8f17tLu3pLn3f6^4_6m3jOx4b;x4b2Kx4b17x4bCx9c9_3{4_Au6c4_5u6e7{2]3wNe5uHb7x4b:^5w8f17t4b:`1u1Bc8_5z13x4b;x4b54^7|6`;{=w6e9u6e:z7t3a@b>`2`Kw>^5w8f18_14n3fGx6c4_5u4b27x<b2Ox4b13x4b3x8bKx<c3wBe;{9w6c1w6eMuHf17t:e6m3e1@b62^1|:^Iw@w3hG|4_J]2]4o3n18l7e4Db7x4b3x4bCx4b2Ox4b3x4b1:^1|:^F]6]5|3x8bCx4a3y4cF]2]3w4f17t8b?x40b4t;y1La3y4a;g8sGj18_18n3g4s3g4s3g5l>p7zOx4b4?xBc1H_3{>]4o3k7|F^19w6c4=w4yOg4sGa4y7yDa?y7e4Db5>`7{@_3{B]6_1{:_7{5|4a18lGjJ`7{5|B^9|6`9z:`Iz>^=|1F^4_7{8_G{1|6`2^19|;{2s7b4G|4^3|D^3|8_5<s80003i3H0003{<`193x4b?x8bKx4b3x4b?x8b53x4b?x8b43x4b?x8bKx4b3x4b?x8b1Kx4b73x4b?x8b8;x8c<o100013p300014]1;r<b20t17aH^:G|8_G{8q3n2=@t3y3j24d3v39n6g<b9<p;o;xOxLb2:^6]4_3u14b2>^6_4m7e14b2:^5w1@b1Cx4b;x6c5w1@b6@^:_3{L_O{4_5{1<o;i4q<_4h6x8f17tHh17rHuGy4a?k<g3s4`17tHb4;|4^6CxLb20000F^200005|4:^1|3xDb8Gx18b3Kx6c<_?{8_9uBe7{4_E{;w@y3a<u7n17y3Gx8bCx1<b5?x@b37xHf100018_300003r<y47f2N^8_7{1w8u7j6F`3{4_3{Iw4c6_3{4_7{10_G{6]Ow8c4`17tHf17tHuKi4qGe8c1H^5|6]1>]9w66c@_1z5L^6_3{D_3{4_C{4_2]3zOx<f18lLa17g14s13y7e6c8_1z3J`3{@_7{6_3{6]5|8a17y5@^6_3{8_;{4_3{:_7u10u?j4B`O{10_7{2]3w<uCn17t<b<a17y3G|Hq7g13{L^5;|8^<tOe10c<o3k1D_3{K|A]7]E^6|4`3{7|3xD_8005@_3H007K{8001D_3H0003{80048_3H004D_4N]1F]1<xBG^10|<7^O|10^G{8^G|8_O|10^O|10^G{8^G|8_O{4^3|4^3|4^3|5_7]K|10^1G{8_10^O|10^O|10^O|C{4_7|@_4u3d4v;d;{4_7|@_4u;d?{8_7|?|4x;dO|Dw;b8_;{4_7|@_4u7b4i1<aDaHa9b6u4e8^3t4e3x10r7`Cy4i15c6w?|8^<^4z7_1<^3|3|4^17q4aCm4m17x80003v3H0003y8hHk<z80006k3H0004d18k<z6g80004a3H001Cy<w43c1Lc1D^?|4^;|1?w1Ly7b4x?b4x8c6|8^7|<^4w3b4x200007z200003eDxGb4x3b4x3b4x3b20000@x200004b7]<^4`?z4w7c7|8uDf7]<w3z4`7c4w3l@001O|3H0020]3H0020]<u7e@^4n7a@vD`Cz8`?z4`7z4`7z4`Kz4`3Kz8`7z4`3z4`3Kz11@`10v?d2?z8`Lw7c:3z4`3Gz34`4OzH`8Ca34y1;a2Dh7@n@0038]3H0038]3H0037l2HnFKz4`13z4`6Gz10`=Kz4`O0v1Fs3Hn5?zDz7`3Ly17a20`OOz@<z2G`7Ly?a40y7a108`5Oz2D`7zH`4Ka8y3Oa4y=3b60^60|;]8^9]J|=]<^;]8000D_3H0007z=]<;^4wHc?a<x6|Du?p4j7g4G{4_3{D_3{8b6OxLa4q3e1Ib7]2Gx14bKx4bKx4bKx4bKx4bKx4bKx4bKx4bKx6c3No9b>x=c6w5b6x13y4a7y4a5b6x9b7uO`Ci4q17y8a?y4a3z4`1Da7y<{N{3i48y37a4y;3a1@yJGa38y1?a@i4i<a3e4^4b5h17d8vN|5_7]4c3k13y@_8i3mDu7k;w4^4p4a7a4b:Gx8c200008r200007f8^4l3n;8p3i<^3xDb5;x4b;Gx4y7l@n17f40t4?a1@b20t3Ka4h18n3Gl10n3l1Ln3Ol18n4Kl1Ln17OfIH0t7Of2B2C|4^4>Kx<y6Ka14b4O|Hq7j11?|4q;j20a17y7x2A^5Ha7_<n5kN]8o3i4z8003?`3H000:_5|8Hb17y8oGe10x2Kf14t8c1G^8|8007G`3H0003{11]C|17`4t8d?`4y?^8|2C]A]7]A]1O]=^:{E^6|4_3{5^B|80030a3H000<{7`80003|3H0007{4`N^1|=^6|>^1|2N`7{8_2q?g3w<hHn7{4_3aHb6@p?e12e5z6:`1M{6]1w10u7n17tHc27|Hp;j4p3j:^2`17y3B^B]<o7j2N^1<_2]3u1<u3j3Cx>c<_1z5L^6_7{@_7{8_6]4m1Ce4a4b17t@u7jF^1{4^14a17yCx4b56^H_7{8_7{5w14b>^1|12^4_1u8f17t8u?j1O|4^Ht;f6`3{4_1z6:^1|6^9|:^5|F^2|>x30b7|4q7j1>`3{8_6m7j3|:a1{3w18bGx8bGx8bGx14bKx4bKx4_5<v80003f3H000?{80014_3H0004t7b@_:0`4>`7{4_7{4_6m3m3{3w8f17tHb1;D?x1@b2Kx@b63x@p7OO|HOOp1=Gx8b=7x4H_K{1@_C{Db6^1|18q3i1Cx4bCx4b3x4b7x4b7x4b=@s23b20b1==n7c1Of7Ox8b6GxLy3a40b1@r4_;g20oL{7_3eHc20o3y8`8|1O_8{7_?|<^;e4u?y5_G_<^3x4b;d4u4_3{7e@bCx4b@Kx8m3m4u<_3{<z7`4^3|3y4a7n18l8^;|7f38q4`3{4b3y4a3d38p4a3z4`4z7_4z7`7j17|4^5C|8^3Kx<bGx8bGx8bGx8b;x<w7|4_4^3{7c4y3z@`7a18m<i7a8b1?x4b37x4b2;x4b7x4b1Kx8b1Gx48b?;xDu;e@h5Cr<y13k6D^@n23l8n;a4y1Ca<y3a5Ly5Cg3w@8b3Cx<b63x1Lc4b3;r@b40c?r14b2@b3x10b3sDb4J^AwDb3Gx4u3j4?x@b10p3oCs58^50^50`9Gx8f17tH^4?|@_4?{@b4Ox10b6?x1<u3f1;|4^1K|4^K|4^7|4_1;{4_1K{4_K{4_7{8<b16Kx14b2Gx18bOx80030a3H0004]80008]3H000;y80004a3H0057y80004a3H0013y8DbGx8b3x4b5?x4b7x<b3x8b2Kx4u3pOw2Lt7lKw3Kx10h13r60b2;x4b7xDhCw2HcGr<u3j37xDu3e80b6Ox@h7w8c1Or8h5Gw6^9w6c5wFc=|?x4b;x4b3Cx8c;w@c4b13rLu13eLb3Dc8j3j3Dc;r40b10t3f3@^7w@hDjKe14b6Gx<uKj2Gx8hOw2;xDhOw27xLu?e1@hKr:0b93x6L^6;|1D_6;{LhGw4B^=w10f17t14Hh3Kr4b57x6c6k3i8b7x9<c;|3Dc17w3x10b2H^1<b@jCe2Hb28^@o?e4Hb2DcKr2@b2Kx16e3{4_1z6F^1F]4oKe@h2?{18z6|6^5|3x14c6]8_1z5F`;{@_5{8o7u4eAk1w18m3m8b33xLf17tJc9|4B^D_3{F]7w4f18l?j6`5z3x10b4<^4o7j3x16c8_1z62`;{14_2]3z@p?k@o5m3{2`17y4p3j4p;e4h2?r1<b27x4b36`;{<_7{2_3{6]2oIk1|:^1w7HbKx4b3x4b?x4b1Kx4b18p3eHb5N^4_;{F]7wDf17tJc8_5u4bOx8b7x8b2Gx4bKx4b7x4bCx4c7|6`7{4_=u:e5u:e6]3u8b3xJe1uDbF`5u8cKw<cCwA<b6F`;{10_5{6]8_2{6|<pCn18l7e4u4k6|7x3Hb62`;{H_3{4_?{8_1{7|8p3j3x10f17tDHb5N`;{=w:e?{8_1{8o2KjB^5w48b62`;{10_7{4_1{6]2o;j3x1<f17tHu1Ce2<b5>^4_3{4_7{F_4z7p3eHf17t6Hb3;x:c<_7{@_3{>]3w@f18_8j<a3fKxG4b5B`;{14_1{8o3e<@^40^40d18_13r1@bOx8b3x8bOx4b7x4b32`Eu6e5u:c6_4{9_1z6`1{4o;e14f17t8HbOx8b4N`;{=w:c8_>{7o3j6`1u3<b6^15|50^:]@_1z6^>oOk3w10b6^H_7{9|5J^1D_1{8o;j4pCe1Db93xLu17eNHb13x4b4F`3{Iw6cH_2z7pCe18f18_2;r<u7j3Gx:c2Ew6e3{L_3{8_3{5w94bKx4b7x4b4J^Ew>c1w6c5w6c:]6]2]7|6^1w10f17tHbGx4b7x4b42`Au6c5w6e7{4_2z6xLf17t16Hb2>^8_6m7eNc5|6`1z1Cx4b4:`7{Aw>e7{2_3{4o1Cn17t:Hb3x1Lh2DnO{@_23a1Du3j3C7x<Hg=Ks4uCe1<bH?x:9@b<4p7e1Db460h20s6|D^1Kw?E8b28Kx11G4b273xLb3Kx4f17t@u7j9Kx4f17tHb3Gx8cDo3e18b60^LoDa?e@q4a3a18f17t4hKr4b2CxDb2;x2F0^40^40f2Lj?e<Db9;xBc1|6`6IuNc={1Cy80a8q3i4_3w1>e5u1HbGNOx10b4JGx58b13x12LLa?y4aKy4a7y4b14;x1Lb3x3Db;x8b3x1Hb?x10b1A?x90@b=;xDb1Cx<b13xLb17x8y3g6]2o3u?mB;@c5Gw8c2Kw14y>?a7@yNGa18y4Ka8y7?i7{<s;iHeOs10s7gLs3Gg@s7Ca2Dy87g<s3a?8h2?r1@h2?r1@y:Ka14h33r@L^38^37|38^K{4_27|38^37|3|4^7|8^3|8^7|8^?|4^10^?{4_3{4_K{4_1;|38^37|7|4^?|8^O|4^K|4_37|7|4^?|4^C|4^3|<^K|4_37|38^37|38^37|38^37|38^37|38^37|38^3?{8^34u3f34t3fG|34u3f34t3fG|34u3f34t3fG|34u3f34t3fG|34u3f34t3fH|6|8f68p1OOg6Ls?g68sOg4s1Gg4s7yCe1LcCw4c1Kw4:0_18`3z2?{H_G{JFcIw6c21w:cIw6c5w6cAw8000Da3H007Gy46c1w>0b5Cx<cK{Ky8f17t@b4t3a180b3H^3w24b5@^@`17tDw3c1J0b3;|4_@`17t2LHbKx4b?x4b7x4b1Kx4bHCx8h13xKw54^48^48a>]2];{3y@f17t@u7e324h7<n3l<l3n?r9@h5Dn3l1KrH8b?x4b3;x4b7x4b3x8b3x4b17x4b?x4b3x4b3xHb3x@b3x4b3x4b3x4b;x4b7x4b3x8b3x4b3x4b3x4b3x4b3x4b7x4b3x8b?x4bKx4b?x4b?x4b3x4b17x4b23xDb;x4bCx4b23x6@v7d11Hy5?a@y<?a1@y1Ka8y1Ka4y1Ka4y4Ca18h1Dn@004<]3@0038]@000H]3@0038]@000H]3@0038]4?a70y3Ca1Dy5?a@y13aLy7a1HyGaC8yO;|D^2JOa@y23a<y1Ca<y>Ka@y;KaHy1?a@y3a1Ly1?a@y6Oa10y17aHy4Oa10y3Ga8y7a9Hy1:?a1@y1Ga8y1Ca<y13aLy5Ga4yKa10y1Ga@y13aLy13aLyB;a4y6Ka4Df17t40Hb56KOx40b@77xHbKGx8bF@7x1HbM63x<3Lb23Gx5L8bC9;xDb@;Ox2FL:4m3m3Hm;Om@0cMOw7N20o7OOGk8o7OOGk");
+}
+$c_jl_UnicodeData$.prototype = new $h_O();
+$c_jl_UnicodeData$.prototype.constructor = $c_jl_UnicodeData$;
+/** @constructor */
+function $h_jl_UnicodeData$() {
+}
+$h_jl_UnicodeData$.prototype = $c_jl_UnicodeData$.prototype;
+$c_jl_UnicodeData$.prototype.java$lang$UnicodeData$$getDataRanges__I__I = (function(cp) {
+  if (((cp >>> 0) > 1114111)) {
+    return 0;
+  } else {
+    var shiftedCP = (cp << 7);
+    var dataRanges = this.jl_UnicodeData$__f_dataRanges;
+    var low = 0;
+    var high = 2891;
+    while ((((1 + low) | 0) !== high)) {
+      var mid = ((((low + high) | 0) >>> 1) | 0);
+      var y = (268435328 & $n(dataRanges).get(mid));
+      if (((shiftedCP >>> 0) < (y >>> 0))) {
+        high = mid;
+      } else {
+        low = mid;
+      }
+    }
+    var data = $n(dataRanges).get(low);
+    var parityBit = ((1 & cp) & ((data >>> 5) | 0));
+    return ((((-268435329) & data) ^ parityBit) ^ (parityBit << 1));
+  }
+});
+$c_jl_UnicodeData$.prototype.isDigit__I__Z = (function(cp) {
+  if (((cp >>> 0) < 161)) {
+    return ((((cp - 48) | 0) >>> 0) <= 9);
+  } else {
+    var data = this.java$lang$UnicodeData$$getDataRanges__I__I(cp);
+    return ((31 & data) === 9);
+  }
+});
+var $d_jl_UnicodeData$ = new $TypeData().initClass($c_jl_UnicodeData$, "java.lang.UnicodeData$", ({
+  jl_UnicodeData$: 1
+}));
+var $n_jl_UnicodeData$;
+function $m_jl_UnicodeData$() {
+  if ((!$n_jl_UnicodeData$)) {
+    $n_jl_UnicodeData$ = new $c_jl_UnicodeData$();
+  }
+  return $n_jl_UnicodeData$;
+}
 /** @constructor */
 function $c_jl_Utils$Cache$() {
   this.jl_Utils$Cache$__f_safeHasOwnProperty = null;
@@ -15426,6 +15584,12 @@ $c_sc_StringOps$.prototype.split$extension__T__C__AT = (function(this$, separato
 $c_sc_StringOps$.prototype.r$extension__T__s_util_matching_Regex = (function(this$) {
   var array = [];
   return $ct_s_util_matching_Regex__T__sci_Seq__(new $c_s_util_matching_Regex(), this$, $ct_sjsr_WrappedVarArgs__sjs_js_Array__(new $c_sjsr_WrappedVarArgs(), array));
+});
+$c_sc_StringOps$.prototype.drop$extension__T__I__T = (function(this$, n) {
+  var this$1 = $n(this$);
+  var y = this$1.length;
+  var this$4 = $n(this$);
+  return this.slice$extension__T__I__I__T(this$, ((n < y) ? n : y), this$4.length);
 });
 var $d_sc_StringOps$ = new $TypeData().initClass($c_sc_StringOps$, "scala.collection.StringOps$", ({
   sc_StringOps$: 1
@@ -19321,19 +19485,19 @@ var $d_Lcom_swarm_api_WebSocketClient$WsMsg$$anon$17 = new $TypeData().initClass
   Lorg_getshaka_nativeconverter_NativeConverter: 1
 }));
 /** @constructor */
-function $c_Lcom_swarm_models_AwsBuild$$anon$5(p$14) {
-  this.Lcom_swarm_models_AwsBuild$$anon$5__f_p$5 = null;
-  this.Lcom_swarm_models_AwsBuild$$anon$5__f_p$5 = p$14;
+function $c_Lcom_swarm_models_AwsBuild$$anon$9(p$14) {
+  this.Lcom_swarm_models_AwsBuild$$anon$9__f_p$5 = null;
+  this.Lcom_swarm_models_AwsBuild$$anon$9__f_p$5 = p$14;
 }
-$c_Lcom_swarm_models_AwsBuild$$anon$5.prototype = new $h_O();
-$c_Lcom_swarm_models_AwsBuild$$anon$5.prototype.constructor = $c_Lcom_swarm_models_AwsBuild$$anon$5;
+$c_Lcom_swarm_models_AwsBuild$$anon$9.prototype = new $h_O();
+$c_Lcom_swarm_models_AwsBuild$$anon$9.prototype.constructor = $c_Lcom_swarm_models_AwsBuild$$anon$9;
 /** @constructor */
-function $h_Lcom_swarm_models_AwsBuild$$anon$5() {
+function $h_Lcom_swarm_models_AwsBuild$$anon$9() {
 }
-$h_Lcom_swarm_models_AwsBuild$$anon$5.prototype = $c_Lcom_swarm_models_AwsBuild$$anon$5.prototype;
-$c_Lcom_swarm_models_AwsBuild$$anon$5.prototype.toNative__Lcom_swarm_models_AwsBuild__sjs_js_Any = (function(a) {
+$h_Lcom_swarm_models_AwsBuild$$anon$9.prototype = $c_Lcom_swarm_models_AwsBuild$$anon$9.prototype;
+$c_Lcom_swarm_models_AwsBuild$$anon$9.prototype.toNative__Lcom_swarm_models_AwsBuild__sjs_js_Any = (function(a) {
   var this$2 = $m_Lorg_getshaka_nativeconverter_NativeConverter$();
-  var res$proxy117 = $p_Lorg_getshaka_nativeconverter_NativeConverter$__productToNative$default$3__sjs_js_Dynamic(this$2);
+  var res$proxy13 = $p_Lorg_getshaka_nativeconverter_NativeConverter$__productToNative$default$3__sjs_js_Dynamic(this$2);
   var $x_1 = $m_Lorg_getshaka_nativeconverter_JsonFields$();
   var this$3 = $n($m_sr_ScalaRunTime$().wrapRefArray__AO__sci_ArraySeq(new ($d_T2.getArrayOf().constr)([])));
   var fields = $x_1.apply__sci_Vector__Lorg_getshaka_nativeconverter_JsonFields($m_sci_Vector$().from__sc_IterableOnce__sci_Vector(this$3));
@@ -19342,7 +19506,7 @@ $c_Lcom_swarm_models_AwsBuild$$anon$5.prototype.toNative__Lcom_swarm_models_AwsB
     var x0 = this$4.get__O();
     var k = $as_T(x0);
     var v = $n(fields).toNative__T__O__sjs_js_Any("id", $n(a).productElement__I__O(0));
-    res$proxy117[k] = v;
+    res$proxy13[k] = v;
   }
   var $x_2 = $m_Lorg_getshaka_nativeconverter_JsonFields$();
   var this$5 = $n($m_sr_ScalaRunTime$().wrapRefArray__AO__sci_ArraySeq(new ($d_T2.getArrayOf().constr)([])));
@@ -19352,7 +19516,7 @@ $c_Lcom_swarm_models_AwsBuild$$anon$5.prototype.toNative__Lcom_swarm_models_AwsB
     var x0$1 = this$6.get__O();
     var k$1 = $as_T(x0$1);
     var v$1 = $n(fields$2).toNative__T__O__sjs_js_Any("buildId", $n(a).productElement__I__O(1));
-    res$proxy117[k$1] = v$1;
+    res$proxy13[k$1] = v$1;
   }
   var $x_3 = $m_Lorg_getshaka_nativeconverter_JsonFields$();
   var this$7 = $n($m_sr_ScalaRunTime$().wrapRefArray__AO__sci_ArraySeq(new ($d_T2.getArrayOf().constr)([])));
@@ -19362,7 +19526,7 @@ $c_Lcom_swarm_models_AwsBuild$$anon$5.prototype.toNative__Lcom_swarm_models_AwsB
     var x0$2 = this$8.get__O();
     var k$2 = $as_T(x0$2);
     var v$2 = $n(fields$3).toNative__T__O__sjs_js_Any("awsCodebuildAppId", $n(a).productElement__I__O(2));
-    res$proxy117[k$2] = v$2;
+    res$proxy13[k$2] = v$2;
   }
   var $x_4 = $m_Lorg_getshaka_nativeconverter_JsonFields$();
   var this$9 = $n($m_sr_ScalaRunTime$().wrapRefArray__AO__sci_ArraySeq(new ($d_T2.getArrayOf().constr)([])));
@@ -19372,7 +19536,7 @@ $c_Lcom_swarm_models_AwsBuild$$anon$5.prototype.toNative__Lcom_swarm_models_AwsB
     var x0$3 = this$10.get__O();
     var k$3 = $as_T(x0$3);
     var v$3 = $n(fields$4).toNative__T__O__sjs_js_Any("logsGroupName", $n(a).productElement__I__O(3));
-    res$proxy117[k$3] = v$3;
+    res$proxy13[k$3] = v$3;
   }
   var $x_5 = $m_Lorg_getshaka_nativeconverter_JsonFields$();
   var this$11 = $n($m_sr_ScalaRunTime$().wrapRefArray__AO__sci_ArraySeq(new ($d_T2.getArrayOf().constr)([])));
@@ -19382,7 +19546,7 @@ $c_Lcom_swarm_models_AwsBuild$$anon$5.prototype.toNative__Lcom_swarm_models_AwsB
     var x0$4 = this$12.get__O();
     var k$4 = $as_T(x0$4);
     var v$4 = $n(fields$5).toNative__T__O__sjs_js_Any("logsStreamName", $n(a).productElement__I__O(4));
-    res$proxy117[k$4] = v$4;
+    res$proxy13[k$4] = v$4;
   }
   var $x_6 = $m_Lorg_getshaka_nativeconverter_JsonFields$();
   var this$13 = $n($m_sr_ScalaRunTime$().wrapRefArray__AO__sci_ArraySeq(new ($d_T2.getArrayOf().constr)([])));
@@ -19392,7 +19556,7 @@ $c_Lcom_swarm_models_AwsBuild$$anon$5.prototype.toNative__Lcom_swarm_models_AwsB
     var x0$5 = this$14.get__O();
     var k$5 = $as_T(x0$5);
     var v$5 = $n(fields$6).toNative__T__O__sjs_js_Any("logsDeepLink", $n(a).productElement__I__O(5));
-    res$proxy117[k$5] = v$5;
+    res$proxy13[k$5] = v$5;
   }
   var $x_7 = $m_Lorg_getshaka_nativeconverter_JsonFields$();
   var this$15 = $n($m_sr_ScalaRunTime$().wrapRefArray__AO__sci_ArraySeq(new ($d_T2.getArrayOf().constr)([])));
@@ -19402,7 +19566,7 @@ $c_Lcom_swarm_models_AwsBuild$$anon$5.prototype.toNative__Lcom_swarm_models_AwsB
     var x0$6 = this$16.get__O();
     var k$6 = $as_T(x0$6);
     var v$6 = $n(fields$7).toNative__T__O__sjs_js_Any("startTime", $n(a).productElement__I__O(6));
-    res$proxy117[k$6] = v$6;
+    res$proxy13[k$6] = v$6;
   }
   var $x_8 = $m_Lorg_getshaka_nativeconverter_JsonFields$();
   var this$17 = $n($m_sr_ScalaRunTime$().wrapRefArray__AO__sci_ArraySeq(new ($d_T2.getArrayOf().constr)([])));
@@ -19412,7 +19576,7 @@ $c_Lcom_swarm_models_AwsBuild$$anon$5.prototype.toNative__Lcom_swarm_models_AwsB
     var x0$7 = this$18.get__O();
     var k$7 = $as_T(x0$7);
     var v$7 = $n(fields$8).toNative__T__O__sjs_js_Any("endTime", $n(a).productElement__I__O(7));
-    res$proxy117[k$7] = v$7;
+    res$proxy13[k$7] = v$7;
   }
   var $x_9 = $m_Lorg_getshaka_nativeconverter_JsonFields$();
   var this$19 = $n($m_sr_ScalaRunTime$().wrapRefArray__AO__sci_ArraySeq(new ($d_T2.getArrayOf().constr)([])));
@@ -19422,7 +19586,7 @@ $c_Lcom_swarm_models_AwsBuild$$anon$5.prototype.toNative__Lcom_swarm_models_AwsB
     var x0$8 = this$20.get__O();
     var k$8 = $as_T(x0$8);
     var v$8 = $n(fields$9).toNative__T__O__sjs_js_Any("currentPhase", $n(a).productElement__I__O(8));
-    res$proxy117[k$8] = v$8;
+    res$proxy13[k$8] = v$8;
   }
   var $x_10 = $m_Lorg_getshaka_nativeconverter_JsonFields$();
   var this$21 = $n($m_sr_ScalaRunTime$().wrapRefArray__AO__sci_ArraySeq(new ($d_T2.getArrayOf().constr)([])));
@@ -19432,7 +19596,7 @@ $c_Lcom_swarm_models_AwsBuild$$anon$5.prototype.toNative__Lcom_swarm_models_AwsB
     var x0$9 = this$22.get__O();
     var k$9 = $as_T(x0$9);
     var v$9 = $n(fields$10).toNative__T__O__sjs_js_Any("buildStatus", $n(a).productElement__I__O(9));
-    res$proxy117[k$9] = v$9;
+    res$proxy13[k$9] = v$9;
   }
   var $x_11 = $m_Lorg_getshaka_nativeconverter_JsonFields$();
   var this$23 = $n($m_sr_ScalaRunTime$().wrapRefArray__AO__sci_ArraySeq(new ($d_T2.getArrayOf().constr)([])));
@@ -19442,7 +19606,7 @@ $c_Lcom_swarm_models_AwsBuild$$anon$5.prototype.toNative__Lcom_swarm_models_AwsB
     var x0$10 = this$24.get__O();
     var k$10 = $as_T(x0$10);
     var v$10 = $n(fields$11).toNative__T__O__sjs_js_Any("appVersionTag", $n(a).productElement__I__O(10));
-    res$proxy117[k$10] = v$10;
+    res$proxy13[k$10] = v$10;
   }
   var $x_12 = $m_Lorg_getshaka_nativeconverter_JsonFields$();
   var this$25 = $n($m_sr_ScalaRunTime$().wrapRefArray__AO__sci_ArraySeq(new ($d_T2.getArrayOf().constr)([])));
@@ -19452,7 +19616,7 @@ $c_Lcom_swarm_models_AwsBuild$$anon$5.prototype.toNative__Lcom_swarm_models_AwsB
     var x0$11 = this$26.get__O();
     var k$11 = $as_T(x0$11);
     var v$11 = $n(fields$12).toNative__T__O__sjs_js_Any("createdAt", $n(a).productElement__I__O(11));
-    res$proxy117[k$11] = v$11;
+    res$proxy13[k$11] = v$11;
   }
   var $x_13 = $m_Lorg_getshaka_nativeconverter_JsonFields$();
   var this$27 = $n($m_sr_ScalaRunTime$().wrapRefArray__AO__sci_ArraySeq(new ($d_T2.getArrayOf().constr)([])));
@@ -19462,14 +19626,14 @@ $c_Lcom_swarm_models_AwsBuild$$anon$5.prototype.toNative__Lcom_swarm_models_AwsB
     var x0$12 = this$28.get__O();
     var k$12 = $as_T(x0$12);
     var v$12 = $n(fields$13).toNative__T__O__sjs_js_Any("updatedAt", $n(a).productElement__I__O(12));
-    res$proxy117[k$12] = v$12;
+    res$proxy13[k$12] = v$12;
   }
   var $x_14 = $m_Lorg_getshaka_nativeconverter_JsonFields$();
   var this$29 = $n($m_sr_ScalaRunTime$().wrapRefArray__AO__sci_ArraySeq(new ($d_T2.getArrayOf().constr)([])));
   $x_14.apply__sci_Vector__Lorg_getshaka_nativeconverter_JsonFields($m_sci_Vector$().from__sc_IterableOnce__sci_Vector(this$29));
-  return res$proxy117;
+  return res$proxy13;
 });
-$c_Lcom_swarm_models_AwsBuild$$anon$5.prototype.fromNative__Lorg_getshaka_nativeconverter_ParseState__Lcom_swarm_models_AwsBuild = (function(ps) {
+$c_Lcom_swarm_models_AwsBuild$$anon$9.prototype.fromNative__Lorg_getshaka_nativeconverter_ParseState__Lcom_swarm_models_AwsBuild = (function(ps) {
   var this$1 = $m_Lorg_getshaka_nativeconverter_NativeConverter$();
   var jsDict = this$1.org$getshaka$nativeconverter$NativeConverter$$$asJSDict__Lorg_getshaka_nativeconverter_ParseState__sjs_js_Dictionary(ps);
   var resArr = new $ac_O(13);
@@ -19632,32 +19796,32 @@ $c_Lcom_swarm_models_AwsBuild$$anon$5.prototype.fromNative__Lorg_getshaka_native
   var $x_14 = $m_Lorg_getshaka_nativeconverter_JsonFields$();
   var this$55 = $n($m_sr_ScalaRunTime$().wrapRefArray__AO__sci_ArraySeq(new ($d_T2.getArrayOf().constr)([])));
   $x_14.apply__sci_Vector__Lorg_getshaka_nativeconverter_JsonFields($m_sci_Vector$().from__sc_IterableOnce__sci_Vector(this$55));
-  return $as_Lcom_swarm_models_AwsBuild($n(this.Lcom_swarm_models_AwsBuild$$anon$5__f_p$5).fromProduct__s_Product__O(new $c_Lorg_getshaka_nativeconverter_ArrayProduct(resArr)));
+  return $as_Lcom_swarm_models_AwsBuild($n(this.Lcom_swarm_models_AwsBuild$$anon$9__f_p$5).fromProduct__s_Product__O(new $c_Lorg_getshaka_nativeconverter_ArrayProduct(resArr)));
 });
-$c_Lcom_swarm_models_AwsBuild$$anon$5.prototype.toNative__O__sjs_js_Any = (function(a) {
+$c_Lcom_swarm_models_AwsBuild$$anon$9.prototype.toNative__O__sjs_js_Any = (function(a) {
   return this.toNative__Lcom_swarm_models_AwsBuild__sjs_js_Any($as_Lcom_swarm_models_AwsBuild(a));
 });
-$c_Lcom_swarm_models_AwsBuild$$anon$5.prototype.fromNative__Lorg_getshaka_nativeconverter_ParseState__O = (function(ps) {
+$c_Lcom_swarm_models_AwsBuild$$anon$9.prototype.fromNative__Lorg_getshaka_nativeconverter_ParseState__O = (function(ps) {
   return this.fromNative__Lorg_getshaka_nativeconverter_ParseState__Lcom_swarm_models_AwsBuild(ps);
 });
-var $d_Lcom_swarm_models_AwsBuild$$anon$5 = new $TypeData().initClass($c_Lcom_swarm_models_AwsBuild$$anon$5, "com.swarm.models.AwsBuild$$anon$5", ({
-  Lcom_swarm_models_AwsBuild$$anon$5: 1,
+var $d_Lcom_swarm_models_AwsBuild$$anon$9 = new $TypeData().initClass($c_Lcom_swarm_models_AwsBuild$$anon$9, "com.swarm.models.AwsBuild$$anon$9", ({
+  Lcom_swarm_models_AwsBuild$$anon$9: 1,
   Lorg_getshaka_nativeconverter_NativeConverter: 1
 }));
 /** @constructor */
-function $c_Lcom_swarm_models_AwsCodeBuildApp$$anon$4(p$13) {
-  this.Lcom_swarm_models_AwsCodeBuildApp$$anon$4__f_p$4 = null;
-  this.Lcom_swarm_models_AwsCodeBuildApp$$anon$4__f_p$4 = p$13;
+function $c_Lcom_swarm_models_AwsCodeBuildApp$$anon$8(p$13) {
+  this.Lcom_swarm_models_AwsCodeBuildApp$$anon$8__f_p$4 = null;
+  this.Lcom_swarm_models_AwsCodeBuildApp$$anon$8__f_p$4 = p$13;
 }
-$c_Lcom_swarm_models_AwsCodeBuildApp$$anon$4.prototype = new $h_O();
-$c_Lcom_swarm_models_AwsCodeBuildApp$$anon$4.prototype.constructor = $c_Lcom_swarm_models_AwsCodeBuildApp$$anon$4;
+$c_Lcom_swarm_models_AwsCodeBuildApp$$anon$8.prototype = new $h_O();
+$c_Lcom_swarm_models_AwsCodeBuildApp$$anon$8.prototype.constructor = $c_Lcom_swarm_models_AwsCodeBuildApp$$anon$8;
 /** @constructor */
-function $h_Lcom_swarm_models_AwsCodeBuildApp$$anon$4() {
+function $h_Lcom_swarm_models_AwsCodeBuildApp$$anon$8() {
 }
-$h_Lcom_swarm_models_AwsCodeBuildApp$$anon$4.prototype = $c_Lcom_swarm_models_AwsCodeBuildApp$$anon$4.prototype;
-$c_Lcom_swarm_models_AwsCodeBuildApp$$anon$4.prototype.toNative__Lcom_swarm_models_AwsCodeBuildApp__sjs_js_Any = (function(a) {
+$h_Lcom_swarm_models_AwsCodeBuildApp$$anon$8.prototype = $c_Lcom_swarm_models_AwsCodeBuildApp$$anon$8.prototype;
+$c_Lcom_swarm_models_AwsCodeBuildApp$$anon$8.prototype.toNative__Lcom_swarm_models_AwsCodeBuildApp__sjs_js_Any = (function(a) {
   var this$2 = $m_Lorg_getshaka_nativeconverter_NativeConverter$();
-  var res$proxy116 = $p_Lorg_getshaka_nativeconverter_NativeConverter$__productToNative$default$3__sjs_js_Dynamic(this$2);
+  var res$proxy12 = $p_Lorg_getshaka_nativeconverter_NativeConverter$__productToNative$default$3__sjs_js_Dynamic(this$2);
   var $x_1 = $m_Lorg_getshaka_nativeconverter_JsonFields$();
   var this$3 = $n($m_sr_ScalaRunTime$().wrapRefArray__AO__sci_ArraySeq(new ($d_T2.getArrayOf().constr)([])));
   var fields = $x_1.apply__sci_Vector__Lorg_getshaka_nativeconverter_JsonFields($m_sci_Vector$().from__sc_IterableOnce__sci_Vector(this$3));
@@ -19666,7 +19830,7 @@ $c_Lcom_swarm_models_AwsCodeBuildApp$$anon$4.prototype.toNative__Lcom_swarm_mode
     var x0 = this$4.get__O();
     var k = $as_T(x0);
     var v = $n(fields).toNative__T__O__sjs_js_Any("id", $n(a).productElement__I__O(0));
-    res$proxy116[k] = v;
+    res$proxy12[k] = v;
   }
   var $x_2 = $m_Lorg_getshaka_nativeconverter_JsonFields$();
   var this$5 = $n($m_sr_ScalaRunTime$().wrapRefArray__AO__sci_ArraySeq(new ($d_T2.getArrayOf().constr)([])));
@@ -19676,7 +19840,7 @@ $c_Lcom_swarm_models_AwsCodeBuildApp$$anon$4.prototype.toNative__Lcom_swarm_mode
     var x0$1 = this$6.get__O();
     var k$1 = $as_T(x0$1);
     var v$1 = $n(fields$2).toNative__T__O__sjs_js_Any("alias", $n(a).productElement__I__O(1));
-    res$proxy116[k$1] = v$1;
+    res$proxy12[k$1] = v$1;
   }
   var $x_3 = $m_Lorg_getshaka_nativeconverter_JsonFields$();
   var this$7 = $n($m_sr_ScalaRunTime$().wrapRefArray__AO__sci_ArraySeq(new ($d_T2.getArrayOf().constr)([])));
@@ -19686,7 +19850,7 @@ $c_Lcom_swarm_models_AwsCodeBuildApp$$anon$4.prototype.toNative__Lcom_swarm_mode
     var x0$2 = this$8.get__O();
     var k$2 = $as_T(x0$2);
     var v$2 = $n(fields$3).toNative__T__O__sjs_js_Any("stackVarName", $n(a).productElement__I__O(2));
-    res$proxy116[k$2] = v$2;
+    res$proxy12[k$2] = v$2;
   }
   var $x_4 = $m_Lorg_getshaka_nativeconverter_JsonFields$();
   var this$9 = $n($m_sr_ScalaRunTime$().wrapRefArray__AO__sci_ArraySeq(new ($d_T2.getArrayOf().constr)([])));
@@ -19696,7 +19860,7 @@ $c_Lcom_swarm_models_AwsCodeBuildApp$$anon$4.prototype.toNative__Lcom_swarm_mode
     var x0$3 = this$10.get__O();
     var k$3 = $as_T(x0$3);
     var v$3 = $n(fields$4).toNative__T__O__sjs_js_Any("versionTag", $n(a).productElement__I__O(3));
-    res$proxy116[k$3] = v$3;
+    res$proxy12[k$3] = v$3;
   }
   var $x_5 = $m_Lorg_getshaka_nativeconverter_JsonFields$();
   var this$11 = $n($m_sr_ScalaRunTime$().wrapRefArray__AO__sci_ArraySeq(new ($d_T2.getArrayOf().constr)([])));
@@ -19706,7 +19870,7 @@ $c_Lcom_swarm_models_AwsCodeBuildApp$$anon$4.prototype.toNative__Lcom_swarm_mode
     var x0$4 = this$12.get__O();
     var k$4 = $as_T(x0$4);
     var v$4 = $n(fields$5).toNative__T__O__sjs_js_Any("awsEcrRepositoryName", $n(a).productElement__I__O(4));
-    res$proxy116[k$4] = v$4;
+    res$proxy12[k$4] = v$4;
   }
   var $x_6 = $m_Lorg_getshaka_nativeconverter_JsonFields$();
   var this$13 = $n($m_sr_ScalaRunTime$().wrapRefArray__AO__sci_ArraySeq(new ($d_T2.getArrayOf().constr)([])));
@@ -19716,7 +19880,7 @@ $c_Lcom_swarm_models_AwsCodeBuildApp$$anon$4.prototype.toNative__Lcom_swarm_mode
     var x0$5 = this$14.get__O();
     var k$5 = $as_T(x0$5);
     var v$5 = $n(fields$6).toNative__T__O__sjs_js_Any("awsAccountId", $n(a).productElement__I__O(5));
-    res$proxy116[k$5] = v$5;
+    res$proxy12[k$5] = v$5;
   }
   var $x_7 = $m_Lorg_getshaka_nativeconverter_JsonFields$();
   var this$15 = $n($m_sr_ScalaRunTime$().wrapRefArray__AO__sci_ArraySeq(new ($d_T2.getArrayOf().constr)([])));
@@ -19726,7 +19890,7 @@ $c_Lcom_swarm_models_AwsCodeBuildApp$$anon$4.prototype.toNative__Lcom_swarm_mode
     var x0$6 = this$16.get__O();
     var k$6 = $as_T(x0$6);
     var v$6 = $n(fields$7).toNative__T__O__sjs_js_Any("awsRegion", $n(a).productElement__I__O(6));
-    res$proxy116[k$6] = v$6;
+    res$proxy12[k$6] = v$6;
   }
   var $x_8 = $m_Lorg_getshaka_nativeconverter_JsonFields$();
   var this$17 = $n($m_sr_ScalaRunTime$().wrapRefArray__AO__sci_ArraySeq(new ($d_T2.getArrayOf().constr)([])));
@@ -19736,7 +19900,7 @@ $c_Lcom_swarm_models_AwsCodeBuildApp$$anon$4.prototype.toNative__Lcom_swarm_mode
     var x0$7 = this$18.get__O();
     var k$7 = $as_T(x0$7);
     var v$7 = $n(fields$8).toNative__T__O__sjs_js_Any("awsUrl", $n(a).productElement__I__O(7));
-    res$proxy116[k$7] = v$7;
+    res$proxy12[k$7] = v$7;
   }
   var $x_9 = $m_Lorg_getshaka_nativeconverter_JsonFields$();
   var this$19 = $n($m_sr_ScalaRunTime$().wrapRefArray__AO__sci_ArraySeq(new ($d_T2.getArrayOf().constr)([])));
@@ -19746,7 +19910,7 @@ $c_Lcom_swarm_models_AwsCodeBuildApp$$anon$4.prototype.toNative__Lcom_swarm_mode
     var x0$8 = this$20.get__O();
     var k$8 = $as_T(x0$8);
     var v$8 = $n(fields$9).toNative__T__O__sjs_js_Any("awsProjectName", $n(a).productElement__I__O(8));
-    res$proxy116[k$8] = v$8;
+    res$proxy12[k$8] = v$8;
   }
   var $x_10 = $m_Lorg_getshaka_nativeconverter_JsonFields$();
   var this$21 = $n($m_sr_ScalaRunTime$().wrapRefArray__AO__sci_ArraySeq(new ($d_T2.getArrayOf().constr)([])));
@@ -19756,7 +19920,7 @@ $c_Lcom_swarm_models_AwsCodeBuildApp$$anon$4.prototype.toNative__Lcom_swarm_mode
     var x0$9 = this$22.get__O();
     var k$9 = $as_T(x0$9);
     var v$9 = $n(fields$10).toNative__T__O__sjs_js_Any("codeBase", $n(a).productElement__I__O(9));
-    res$proxy116[k$9] = v$9;
+    res$proxy12[k$9] = v$9;
   }
   var $x_11 = $m_Lorg_getshaka_nativeconverter_JsonFields$();
   var this$23 = $n($m_sr_ScalaRunTime$().wrapRefArray__AO__sci_ArraySeq(new ($d_T2.getArrayOf().constr)([])));
@@ -19766,7 +19930,7 @@ $c_Lcom_swarm_models_AwsCodeBuildApp$$anon$4.prototype.toNative__Lcom_swarm_mode
     var x0$10 = this$24.get__O();
     var k$10 = $as_T(x0$10);
     var v$10 = $n(fields$11).toNative__T__O__sjs_js_Any("buildVars", $n(a).productElement__I__O(10));
-    res$proxy116[k$10] = v$10;
+    res$proxy12[k$10] = v$10;
   }
   var $x_12 = $m_Lorg_getshaka_nativeconverter_JsonFields$();
   var this$25 = $n($m_sr_ScalaRunTime$().wrapRefArray__AO__sci_ArraySeq(new ($d_T2.getArrayOf().constr)([])));
@@ -19776,7 +19940,7 @@ $c_Lcom_swarm_models_AwsCodeBuildApp$$anon$4.prototype.toNative__Lcom_swarm_mode
     var x0$11 = this$26.get__O();
     var k$11 = $as_T(x0$11);
     var v$11 = $n(fields$12).toNative__T__O__sjs_js_Any("lastBuildAt", $n(a).productElement__I__O(11));
-    res$proxy116[k$11] = v$11;
+    res$proxy12[k$11] = v$11;
   }
   var $x_13 = $m_Lorg_getshaka_nativeconverter_JsonFields$();
   var this$27 = $n($m_sr_ScalaRunTime$().wrapRefArray__AO__sci_ArraySeq(new ($d_T2.getArrayOf().constr)([])));
@@ -19786,7 +19950,7 @@ $c_Lcom_swarm_models_AwsCodeBuildApp$$anon$4.prototype.toNative__Lcom_swarm_mode
     var x0$12 = this$28.get__O();
     var k$12 = $as_T(x0$12);
     var v$12 = $n(fields$13).toNative__T__O__sjs_js_Any("stackId", $n(a).productElement__I__O(12));
-    res$proxy116[k$12] = v$12;
+    res$proxy12[k$12] = v$12;
   }
   var $x_14 = $m_Lorg_getshaka_nativeconverter_JsonFields$();
   var this$29 = $n($m_sr_ScalaRunTime$().wrapRefArray__AO__sci_ArraySeq(new ($d_T2.getArrayOf().constr)([])));
@@ -19796,7 +19960,7 @@ $c_Lcom_swarm_models_AwsCodeBuildApp$$anon$4.prototype.toNative__Lcom_swarm_mode
     var x0$13 = this$30.get__O();
     var k$13 = $as_T(x0$13);
     var v$13 = $n(fields$14).toNative__T__O__sjs_js_Any("updatedAt", $n(a).productElement__I__O(13));
-    res$proxy116[k$13] = v$13;
+    res$proxy12[k$13] = v$13;
   }
   var $x_15 = $m_Lorg_getshaka_nativeconverter_JsonFields$();
   var this$31 = $n($m_sr_ScalaRunTime$().wrapRefArray__AO__sci_ArraySeq(new ($d_T2.getArrayOf().constr)([])));
@@ -19806,14 +19970,14 @@ $c_Lcom_swarm_models_AwsCodeBuildApp$$anon$4.prototype.toNative__Lcom_swarm_mode
     var x0$14 = this$32.get__O();
     var k$14 = $as_T(x0$14);
     var v$14 = $n(fields$15).toNative__T__O__sjs_js_Any("building", $n(a).productElement__I__O(14));
-    res$proxy116[k$14] = v$14;
+    res$proxy12[k$14] = v$14;
   }
   var $x_16 = $m_Lorg_getshaka_nativeconverter_JsonFields$();
   var this$33 = $n($m_sr_ScalaRunTime$().wrapRefArray__AO__sci_ArraySeq(new ($d_T2.getArrayOf().constr)([])));
   $x_16.apply__sci_Vector__Lorg_getshaka_nativeconverter_JsonFields($m_sci_Vector$().from__sc_IterableOnce__sci_Vector(this$33));
-  return res$proxy116;
+  return res$proxy12;
 });
-$c_Lcom_swarm_models_AwsCodeBuildApp$$anon$4.prototype.fromNative__Lorg_getshaka_nativeconverter_ParseState__Lcom_swarm_models_AwsCodeBuildApp = (function(ps) {
+$c_Lcom_swarm_models_AwsCodeBuildApp$$anon$8.prototype.fromNative__Lorg_getshaka_nativeconverter_ParseState__Lcom_swarm_models_AwsCodeBuildApp = (function(ps) {
   var this$1 = $m_Lorg_getshaka_nativeconverter_NativeConverter$();
   var jsDict = this$1.org$getshaka$nativeconverter$NativeConverter$$$asJSDict__Lorg_getshaka_nativeconverter_ParseState__sjs_js_Dictionary(ps);
   var resArr = new $ac_O(15);
@@ -20000,32 +20164,32 @@ $c_Lcom_swarm_models_AwsCodeBuildApp$$anon$4.prototype.fromNative__Lorg_getshaka
   var $x_16 = $m_Lorg_getshaka_nativeconverter_JsonFields$();
   var this$63 = $n($m_sr_ScalaRunTime$().wrapRefArray__AO__sci_ArraySeq(new ($d_T2.getArrayOf().constr)([])));
   $x_16.apply__sci_Vector__Lorg_getshaka_nativeconverter_JsonFields($m_sci_Vector$().from__sc_IterableOnce__sci_Vector(this$63));
-  return $as_Lcom_swarm_models_AwsCodeBuildApp($n(this.Lcom_swarm_models_AwsCodeBuildApp$$anon$4__f_p$4).fromProduct__s_Product__O(new $c_Lorg_getshaka_nativeconverter_ArrayProduct(resArr)));
+  return $as_Lcom_swarm_models_AwsCodeBuildApp($n(this.Lcom_swarm_models_AwsCodeBuildApp$$anon$8__f_p$4).fromProduct__s_Product__O(new $c_Lorg_getshaka_nativeconverter_ArrayProduct(resArr)));
 });
-$c_Lcom_swarm_models_AwsCodeBuildApp$$anon$4.prototype.toNative__O__sjs_js_Any = (function(a) {
+$c_Lcom_swarm_models_AwsCodeBuildApp$$anon$8.prototype.toNative__O__sjs_js_Any = (function(a) {
   return this.toNative__Lcom_swarm_models_AwsCodeBuildApp__sjs_js_Any($as_Lcom_swarm_models_AwsCodeBuildApp(a));
 });
-$c_Lcom_swarm_models_AwsCodeBuildApp$$anon$4.prototype.fromNative__Lorg_getshaka_nativeconverter_ParseState__O = (function(ps) {
+$c_Lcom_swarm_models_AwsCodeBuildApp$$anon$8.prototype.fromNative__Lorg_getshaka_nativeconverter_ParseState__O = (function(ps) {
   return this.fromNative__Lorg_getshaka_nativeconverter_ParseState__Lcom_swarm_models_AwsCodeBuildApp(ps);
 });
-var $d_Lcom_swarm_models_AwsCodeBuildApp$$anon$4 = new $TypeData().initClass($c_Lcom_swarm_models_AwsCodeBuildApp$$anon$4, "com.swarm.models.AwsCodeBuildApp$$anon$4", ({
-  Lcom_swarm_models_AwsCodeBuildApp$$anon$4: 1,
+var $d_Lcom_swarm_models_AwsCodeBuildApp$$anon$8 = new $TypeData().initClass($c_Lcom_swarm_models_AwsCodeBuildApp$$anon$8, "com.swarm.models.AwsCodeBuildApp$$anon$8", ({
+  Lcom_swarm_models_AwsCodeBuildApp$$anon$8: 1,
   Lorg_getshaka_nativeconverter_NativeConverter: 1
 }));
 /** @constructor */
-function $c_Lcom_swarm_models_CmdResult$$anon$2(p$11) {
-  this.Lcom_swarm_models_CmdResult$$anon$2__f_p$2 = null;
-  this.Lcom_swarm_models_CmdResult$$anon$2__f_p$2 = p$11;
+function $c_Lcom_swarm_models_CmdResult$$anon$6(p$11) {
+  this.Lcom_swarm_models_CmdResult$$anon$6__f_p$2 = null;
+  this.Lcom_swarm_models_CmdResult$$anon$6__f_p$2 = p$11;
 }
-$c_Lcom_swarm_models_CmdResult$$anon$2.prototype = new $h_O();
-$c_Lcom_swarm_models_CmdResult$$anon$2.prototype.constructor = $c_Lcom_swarm_models_CmdResult$$anon$2;
+$c_Lcom_swarm_models_CmdResult$$anon$6.prototype = new $h_O();
+$c_Lcom_swarm_models_CmdResult$$anon$6.prototype.constructor = $c_Lcom_swarm_models_CmdResult$$anon$6;
 /** @constructor */
-function $h_Lcom_swarm_models_CmdResult$$anon$2() {
+function $h_Lcom_swarm_models_CmdResult$$anon$6() {
 }
-$h_Lcom_swarm_models_CmdResult$$anon$2.prototype = $c_Lcom_swarm_models_CmdResult$$anon$2.prototype;
-$c_Lcom_swarm_models_CmdResult$$anon$2.prototype.toNative__Lcom_swarm_models_CmdResult__sjs_js_Any = (function(a) {
+$h_Lcom_swarm_models_CmdResult$$anon$6.prototype = $c_Lcom_swarm_models_CmdResult$$anon$6.prototype;
+$c_Lcom_swarm_models_CmdResult$$anon$6.prototype.toNative__Lcom_swarm_models_CmdResult__sjs_js_Any = (function(a) {
   var this$2 = $m_Lorg_getshaka_nativeconverter_NativeConverter$();
-  var res$proxy58 = $p_Lorg_getshaka_nativeconverter_NativeConverter$__productToNative$default$3__sjs_js_Dynamic(this$2);
+  var res$proxy2 = $p_Lorg_getshaka_nativeconverter_NativeConverter$__productToNative$default$3__sjs_js_Dynamic(this$2);
   var $x_1 = $m_Lorg_getshaka_nativeconverter_JsonFields$();
   var this$3 = $n($m_sr_ScalaRunTime$().wrapRefArray__AO__sci_ArraySeq(new ($d_T2.getArrayOf().constr)([])));
   var fields = $x_1.apply__sci_Vector__Lorg_getshaka_nativeconverter_JsonFields($m_sci_Vector$().from__sc_IterableOnce__sci_Vector(this$3));
@@ -20038,7 +20202,7 @@ $c_Lcom_swarm_models_CmdResult$$anon$2.prototype.toNative__Lcom_swarm_models_Cmd
     var x0 = this$5.get__O();
     var k = $as_T(x0);
     var v = $n(fields).toNative__T__O__sjs_js_Any("error", nativeElem);
-    res$proxy58[k] = v;
+    res$proxy2[k] = v;
   }
   var $x_2 = $m_Lorg_getshaka_nativeconverter_JsonFields$();
   var this$6 = $n($m_sr_ScalaRunTime$().wrapRefArray__AO__sci_ArraySeq(new ($d_T2.getArrayOf().constr)([])));
@@ -20053,14 +20217,14 @@ $c_Lcom_swarm_models_CmdResult$$anon$2.prototype.toNative__Lcom_swarm_models_Cmd
     var x0$1 = this$9.get__O();
     var k$1 = $as_T(x0$1);
     var v$1 = $n(fields$2).toNative__T__O__sjs_js_Any("messages", nativeElem$2);
-    res$proxy58[k$1] = v$1;
+    res$proxy2[k$1] = v$1;
   }
   var $x_3 = $m_Lorg_getshaka_nativeconverter_JsonFields$();
   var this$10 = $n($m_sr_ScalaRunTime$().wrapRefArray__AO__sci_ArraySeq(new ($d_T2.getArrayOf().constr)([])));
   $x_3.apply__sci_Vector__Lorg_getshaka_nativeconverter_JsonFields($m_sci_Vector$().from__sc_IterableOnce__sci_Vector(this$10));
-  return res$proxy58;
+  return res$proxy2;
 });
-$c_Lcom_swarm_models_CmdResult$$anon$2.prototype.fromNative__Lorg_getshaka_nativeconverter_ParseState__Lcom_swarm_models_CmdResult = (function(ps) {
+$c_Lcom_swarm_models_CmdResult$$anon$6.prototype.fromNative__Lorg_getshaka_nativeconverter_ParseState__Lcom_swarm_models_CmdResult = (function(ps) {
   var this$1 = $m_Lorg_getshaka_nativeconverter_NativeConverter$();
   var jsDict = this$1.org$getshaka$nativeconverter$NativeConverter$$$asJSDict__Lorg_getshaka_nativeconverter_ParseState__sjs_js_Dictionary(ps);
   var resArr = new $ac_O(2);
@@ -20094,16 +20258,16 @@ $c_Lcom_swarm_models_CmdResult$$anon$2.prototype.fromNative__Lorg_getshaka_nativ
   var $x_3 = $m_Lorg_getshaka_nativeconverter_JsonFields$();
   var this$14 = $n($m_sr_ScalaRunTime$().wrapRefArray__AO__sci_ArraySeq(new ($d_T2.getArrayOf().constr)([])));
   $x_3.apply__sci_Vector__Lorg_getshaka_nativeconverter_JsonFields($m_sci_Vector$().from__sc_IterableOnce__sci_Vector(this$14));
-  return $as_Lcom_swarm_models_CmdResult($n(this.Lcom_swarm_models_CmdResult$$anon$2__f_p$2).fromProduct__s_Product__O(new $c_Lorg_getshaka_nativeconverter_ArrayProduct(resArr)));
+  return $as_Lcom_swarm_models_CmdResult($n(this.Lcom_swarm_models_CmdResult$$anon$6__f_p$2).fromProduct__s_Product__O(new $c_Lorg_getshaka_nativeconverter_ArrayProduct(resArr)));
 });
-$c_Lcom_swarm_models_CmdResult$$anon$2.prototype.toNative__O__sjs_js_Any = (function(a) {
+$c_Lcom_swarm_models_CmdResult$$anon$6.prototype.toNative__O__sjs_js_Any = (function(a) {
   return this.toNative__Lcom_swarm_models_CmdResult__sjs_js_Any($as_Lcom_swarm_models_CmdResult(a));
 });
-$c_Lcom_swarm_models_CmdResult$$anon$2.prototype.fromNative__Lorg_getshaka_nativeconverter_ParseState__O = (function(ps) {
+$c_Lcom_swarm_models_CmdResult$$anon$6.prototype.fromNative__Lorg_getshaka_nativeconverter_ParseState__O = (function(ps) {
   return this.fromNative__Lorg_getshaka_nativeconverter_ParseState__Lcom_swarm_models_CmdResult(ps);
 });
-var $d_Lcom_swarm_models_CmdResult$$anon$2 = new $TypeData().initClass($c_Lcom_swarm_models_CmdResult$$anon$2, "com.swarm.models.CmdResult$$anon$2", ({
-  Lcom_swarm_models_CmdResult$$anon$2: 1,
+var $d_Lcom_swarm_models_CmdResult$$anon$6 = new $TypeData().initClass($c_Lcom_swarm_models_CmdResult$$anon$6, "com.swarm.models.CmdResult$$anon$6", ({
+  Lcom_swarm_models_CmdResult$$anon$6: 1,
   Lorg_getshaka_nativeconverter_NativeConverter: 1
 }));
 /** @constructor */
@@ -20378,19 +20542,19 @@ var $d_Lcom_swarm_models_Service$$anon$1 = new $TypeData().initClass($c_Lcom_swa
   Lorg_getshaka_nativeconverter_NativeConverter: 1
 }));
 /** @constructor */
-function $c_Lcom_swarm_models_Stack$$anon$3(p$12) {
-  this.Lcom_swarm_models_Stack$$anon$3__f_p$3 = null;
-  this.Lcom_swarm_models_Stack$$anon$3__f_p$3 = p$12;
+function $c_Lcom_swarm_models_Stack$$anon$7(p$12) {
+  this.Lcom_swarm_models_Stack$$anon$7__f_p$3 = null;
+  this.Lcom_swarm_models_Stack$$anon$7__f_p$3 = p$12;
 }
-$c_Lcom_swarm_models_Stack$$anon$3.prototype = new $h_O();
-$c_Lcom_swarm_models_Stack$$anon$3.prototype.constructor = $c_Lcom_swarm_models_Stack$$anon$3;
+$c_Lcom_swarm_models_Stack$$anon$7.prototype = new $h_O();
+$c_Lcom_swarm_models_Stack$$anon$7.prototype.constructor = $c_Lcom_swarm_models_Stack$$anon$7;
 /** @constructor */
-function $h_Lcom_swarm_models_Stack$$anon$3() {
+function $h_Lcom_swarm_models_Stack$$anon$7() {
 }
-$h_Lcom_swarm_models_Stack$$anon$3.prototype = $c_Lcom_swarm_models_Stack$$anon$3.prototype;
-$c_Lcom_swarm_models_Stack$$anon$3.prototype.toNative__Lcom_swarm_models_Stack__sjs_js_Any = (function(a) {
+$h_Lcom_swarm_models_Stack$$anon$7.prototype = $c_Lcom_swarm_models_Stack$$anon$7.prototype;
+$c_Lcom_swarm_models_Stack$$anon$7.prototype.toNative__Lcom_swarm_models_Stack__sjs_js_Any = (function(a) {
   var this$2 = $m_Lorg_getshaka_nativeconverter_NativeConverter$();
-  var res$proxy115 = $p_Lorg_getshaka_nativeconverter_NativeConverter$__productToNative$default$3__sjs_js_Dynamic(this$2);
+  var res$proxy11 = $p_Lorg_getshaka_nativeconverter_NativeConverter$__productToNative$default$3__sjs_js_Dynamic(this$2);
   var $x_6 = $m_Lorg_getshaka_nativeconverter_JsonFields$();
   var $x_5 = $m_sr_ScalaRunTime$();
   var _2 = new $c_Lorg_getshaka_nativeconverter_Json("", false, false, $s_Lorg_getshaka_nativeconverter_JsonType$__JsonAuto__Lorg_getshaka_nativeconverter_JsonType());
@@ -20409,7 +20573,7 @@ $c_Lcom_swarm_models_Stack$$anon$3.prototype.toNative__Lcom_swarm_models_Stack__
     var x0 = this$14.get__O();
     var k = $as_T(x0);
     var v = $n(fields).toNative__T__O__sjs_js_Any("id", $n(a).productElement__I__O(0));
-    res$proxy115[k] = v;
+    res$proxy11[k] = v;
   }
   var $x_12 = $m_Lorg_getshaka_nativeconverter_JsonFields$();
   var $x_11 = $m_sr_ScalaRunTime$();
@@ -20429,7 +20593,7 @@ $c_Lcom_swarm_models_Stack$$anon$3.prototype.toNative__Lcom_swarm_models_Stack__
     var x0$1 = this$26.get__O();
     var k$1 = $as_T(x0$1);
     var v$1 = $n(fields$2).toNative__T__O__sjs_js_Any("name", $n(a).productElement__I__O(1));
-    res$proxy115[k$1] = v$1;
+    res$proxy11[k$1] = v$1;
   }
   var $x_18 = $m_Lorg_getshaka_nativeconverter_JsonFields$();
   var $x_17 = $m_sr_ScalaRunTime$();
@@ -20449,7 +20613,7 @@ $c_Lcom_swarm_models_Stack$$anon$3.prototype.toNative__Lcom_swarm_models_Stack__
     var x0$2 = this$38.get__O();
     var k$2 = $as_T(x0$2);
     var v$2 = $n(fields$3).toNative__T__O__sjs_js_Any("content", $n(a).productElement__I__O(2));
-    res$proxy115[k$2] = v$2;
+    res$proxy11[k$2] = v$2;
   }
   var $x_24 = $m_Lorg_getshaka_nativeconverter_JsonFields$();
   var $x_23 = $m_sr_ScalaRunTime$();
@@ -20469,7 +20633,7 @@ $c_Lcom_swarm_models_Stack$$anon$3.prototype.toNative__Lcom_swarm_models_Stack__
     var x0$3 = this$50.get__O();
     var k$3 = $as_T(x0$3);
     var v$3 = $n(fields$4).toNative__T__O__sjs_js_Any("enabled", $n(a).productElement__I__O(3));
-    res$proxy115[k$3] = v$3;
+    res$proxy11[k$3] = v$3;
   }
   var $x_30 = $m_Lorg_getshaka_nativeconverter_JsonFields$();
   var $x_29 = $m_sr_ScalaRunTime$();
@@ -20489,7 +20653,7 @@ $c_Lcom_swarm_models_Stack$$anon$3.prototype.toNative__Lcom_swarm_models_Stack__
     var x0$4 = this$62.get__O();
     var k$4 = $as_T(x0$4);
     var v$4 = $n(fields$5).toNative__T__O__sjs_js_Any("updatedAt", $n(a).productElement__I__O(4));
-    res$proxy115[k$4] = v$4;
+    res$proxy11[k$4] = v$4;
   }
   var $x_36 = $m_Lorg_getshaka_nativeconverter_JsonFields$();
   var $x_35 = $m_sr_ScalaRunTime$();
@@ -20504,9 +20668,9 @@ $c_Lcom_swarm_models_Stack$$anon$3.prototype.toNative__Lcom_swarm_models_Stack__
   var _2$29 = new $c_Lorg_getshaka_nativeconverter_Json("updated_at", false, false, $s_Lorg_getshaka_nativeconverter_JsonType$__JsonAuto__Lorg_getshaka_nativeconverter_JsonType());
   var this$73 = $n($x_35.wrapRefArray__AO__sci_ArraySeq(new ($d_T2.getArrayOf().constr)([$x_34, $x_33, $x_32, $x_31, new $c_T2("updatedAt", _2$29)])));
   $x_36.apply__sci_Vector__Lorg_getshaka_nativeconverter_JsonFields($m_sci_Vector$().from__sc_IterableOnce__sci_Vector(this$73));
-  return res$proxy115;
+  return res$proxy11;
 });
-$c_Lcom_swarm_models_Stack$$anon$3.prototype.fromNative__Lorg_getshaka_nativeconverter_ParseState__Lcom_swarm_models_Stack = (function(ps) {
+$c_Lcom_swarm_models_Stack$$anon$7.prototype.fromNative__Lorg_getshaka_nativeconverter_ParseState__Lcom_swarm_models_Stack = (function(ps) {
   var this$1 = $m_Lorg_getshaka_nativeconverter_NativeConverter$();
   var jsDict = this$1.org$getshaka$nativeconverter$NativeConverter$$$asJSDict__Lorg_getshaka_nativeconverter_ParseState__sjs_js_Dictionary(ps);
   var resArr = new $ac_O(5);
@@ -20633,16 +20797,16 @@ $c_Lcom_swarm_models_Stack$$anon$3.prototype.fromNative__Lorg_getshaka_nativecon
   var _2$29 = new $c_Lorg_getshaka_nativeconverter_Json("updated_at", false, false, $s_Lorg_getshaka_nativeconverter_JsonType$__JsonAuto__Lorg_getshaka_nativeconverter_JsonType());
   var this$83 = $n($x_35.wrapRefArray__AO__sci_ArraySeq(new ($d_T2.getArrayOf().constr)([$x_34, $x_33, $x_32, $x_31, new $c_T2("updatedAt", _2$29)])));
   $x_36.apply__sci_Vector__Lorg_getshaka_nativeconverter_JsonFields($m_sci_Vector$().from__sc_IterableOnce__sci_Vector(this$83));
-  return $as_Lcom_swarm_models_Stack($n(this.Lcom_swarm_models_Stack$$anon$3__f_p$3).fromProduct__s_Product__O(new $c_Lorg_getshaka_nativeconverter_ArrayProduct(resArr)));
+  return $as_Lcom_swarm_models_Stack($n(this.Lcom_swarm_models_Stack$$anon$7__f_p$3).fromProduct__s_Product__O(new $c_Lorg_getshaka_nativeconverter_ArrayProduct(resArr)));
 });
-$c_Lcom_swarm_models_Stack$$anon$3.prototype.toNative__O__sjs_js_Any = (function(a) {
+$c_Lcom_swarm_models_Stack$$anon$7.prototype.toNative__O__sjs_js_Any = (function(a) {
   return this.toNative__Lcom_swarm_models_Stack__sjs_js_Any($as_Lcom_swarm_models_Stack(a));
 });
-$c_Lcom_swarm_models_Stack$$anon$3.prototype.fromNative__Lorg_getshaka_nativeconverter_ParseState__O = (function(ps) {
+$c_Lcom_swarm_models_Stack$$anon$7.prototype.fromNative__Lorg_getshaka_nativeconverter_ParseState__O = (function(ps) {
   return this.fromNative__Lorg_getshaka_nativeconverter_ParseState__Lcom_swarm_models_Stack(ps);
 });
-var $d_Lcom_swarm_models_Stack$$anon$3 = new $TypeData().initClass($c_Lcom_swarm_models_Stack$$anon$3, "com.swarm.models.Stack$$anon$3", ({
-  Lcom_swarm_models_Stack$$anon$3: 1,
+var $d_Lcom_swarm_models_Stack$$anon$7 = new $TypeData().initClass($c_Lcom_swarm_models_Stack$$anon$7, "com.swarm.models.Stack$$anon$7", ({
+  Lcom_swarm_models_Stack$$anon$7: 1,
   Lorg_getshaka_nativeconverter_NativeConverter: 1
 }));
 /** @constructor */
@@ -23849,8 +24013,8 @@ $c_Lcom_swarm_models_AwsBuild$.prototype.toString__T = (function() {
 });
 $c_Lcom_swarm_models_AwsBuild$.prototype.derived$NativeConverter__Lorg_getshaka_nativeconverter_NativeConverter = (function() {
   if ((!this.Lcom_swarm_models_AwsBuild$__f_derived$NativeConverterbitmap$5)) {
-    var m$proxy145 = $m_Lcom_swarm_models_AwsBuild$();
-    this.Lcom_swarm_models_AwsBuild$__f_derived$NativeConverter$lzy5 = new $c_Lcom_swarm_models_AwsBuild$$anon$5(m$proxy145);
+    var m$proxy15 = $m_Lcom_swarm_models_AwsBuild$();
+    this.Lcom_swarm_models_AwsBuild$__f_derived$NativeConverter$lzy5 = new $c_Lcom_swarm_models_AwsBuild$$anon$9(m$proxy15);
     this.Lcom_swarm_models_AwsBuild$__f_derived$NativeConverterbitmap$5 = true;
   }
   return this.Lcom_swarm_models_AwsBuild$__f_derived$NativeConverter$lzy5;
@@ -23902,8 +24066,8 @@ $c_Lcom_swarm_models_AwsCodeBuildApp$.prototype.toString__T = (function() {
 });
 $c_Lcom_swarm_models_AwsCodeBuildApp$.prototype.derived$NativeConverter__Lorg_getshaka_nativeconverter_NativeConverter = (function() {
   if ((!this.Lcom_swarm_models_AwsCodeBuildApp$__f_derived$NativeConverterbitmap$4)) {
-    var m$proxy144 = $m_Lcom_swarm_models_AwsCodeBuildApp$();
-    this.Lcom_swarm_models_AwsCodeBuildApp$__f_derived$NativeConverter$lzy4 = new $c_Lcom_swarm_models_AwsCodeBuildApp$$anon$4(m$proxy144);
+    var m$proxy14 = $m_Lcom_swarm_models_AwsCodeBuildApp$();
+    this.Lcom_swarm_models_AwsCodeBuildApp$__f_derived$NativeConverter$lzy4 = new $c_Lcom_swarm_models_AwsCodeBuildApp$$anon$8(m$proxy14);
     this.Lcom_swarm_models_AwsCodeBuildApp$__f_derived$NativeConverterbitmap$4 = true;
   }
   return this.Lcom_swarm_models_AwsCodeBuildApp$__f_derived$NativeConverter$lzy4;
@@ -23957,8 +24121,8 @@ $c_Lcom_swarm_models_CmdResult$.prototype.toString__T = (function() {
 });
 $c_Lcom_swarm_models_CmdResult$.prototype.derived$NativeConverter__Lorg_getshaka_nativeconverter_NativeConverter = (function() {
   if ((!this.Lcom_swarm_models_CmdResult$__f_derived$NativeConverterbitmap$2)) {
-    var m$proxy72 = $m_Lcom_swarm_models_CmdResult$();
-    this.Lcom_swarm_models_CmdResult$__f_derived$NativeConverter$lzy2 = new $c_Lcom_swarm_models_CmdResult$$anon$2(m$proxy72);
+    var m$proxy2 = $m_Lcom_swarm_models_CmdResult$();
+    this.Lcom_swarm_models_CmdResult$__f_derived$NativeConverter$lzy2 = new $c_Lcom_swarm_models_CmdResult$$anon$6(m$proxy2);
     this.Lcom_swarm_models_CmdResult$__f_derived$NativeConverterbitmap$2 = true;
   }
   return this.Lcom_swarm_models_CmdResult$__f_derived$NativeConverter$lzy2;
@@ -24032,6 +24196,52 @@ function $m_Lcom_swarm_models_Service$() {
   }
   return $n_Lcom_swarm_models_Service$;
 }
+function $s_Lcom_swarm_models_ServiceStatus$__Up__Lcom_swarm_models_ServiceStatus() {
+  $m_Lcom_swarm_models_ServiceStatus$();
+  return $t_Lcom_swarm_models_ServiceStatus$__Up;
+}
+function $s_Lcom_swarm_models_ServiceStatus$__Partial__Lcom_swarm_models_ServiceStatus() {
+  $m_Lcom_swarm_models_ServiceStatus$();
+  return $t_Lcom_swarm_models_ServiceStatus$__Partial;
+}
+function $s_Lcom_swarm_models_ServiceStatus$__Down__Lcom_swarm_models_ServiceStatus() {
+  $m_Lcom_swarm_models_ServiceStatus$();
+  return $t_Lcom_swarm_models_ServiceStatus$__Down;
+}
+function $s_Lcom_swarm_models_ServiceStatus$__Off__Lcom_swarm_models_ServiceStatus() {
+  $m_Lcom_swarm_models_ServiceStatus$();
+  return $t_Lcom_swarm_models_ServiceStatus$__Off;
+}
+/** @constructor */
+function $c_Lcom_swarm_models_ServiceStatus$() {
+  $n_Lcom_swarm_models_ServiceStatus$ = this;
+  $t_Lcom_swarm_models_ServiceStatus$__Up = new $c_Lcom_swarm_models_ServiceStatus$$anon$2();
+  $t_Lcom_swarm_models_ServiceStatus$__Partial = new $c_Lcom_swarm_models_ServiceStatus$$anon$3();
+  $t_Lcom_swarm_models_ServiceStatus$__Down = new $c_Lcom_swarm_models_ServiceStatus$$anon$4();
+  $t_Lcom_swarm_models_ServiceStatus$__Off = new $c_Lcom_swarm_models_ServiceStatus$$anon$5();
+  $s_Lcom_swarm_models_ServiceStatus$__Up__Lcom_swarm_models_ServiceStatus();
+  $s_Lcom_swarm_models_ServiceStatus$__Partial__Lcom_swarm_models_ServiceStatus();
+  $s_Lcom_swarm_models_ServiceStatus$__Down__Lcom_swarm_models_ServiceStatus();
+  $s_Lcom_swarm_models_ServiceStatus$__Off__Lcom_swarm_models_ServiceStatus();
+}
+$c_Lcom_swarm_models_ServiceStatus$.prototype = new $h_O();
+$c_Lcom_swarm_models_ServiceStatus$.prototype.constructor = $c_Lcom_swarm_models_ServiceStatus$;
+/** @constructor */
+function $h_Lcom_swarm_models_ServiceStatus$() {
+}
+$h_Lcom_swarm_models_ServiceStatus$.prototype = $c_Lcom_swarm_models_ServiceStatus$.prototype;
+var $d_Lcom_swarm_models_ServiceStatus$ = new $TypeData().initClass($c_Lcom_swarm_models_ServiceStatus$, "com.swarm.models.ServiceStatus$", ({
+  Lcom_swarm_models_ServiceStatus$: 1,
+  s_deriving_Mirror: 1,
+  s_deriving_Mirror$Sum: 1
+}));
+var $n_Lcom_swarm_models_ServiceStatus$;
+function $m_Lcom_swarm_models_ServiceStatus$() {
+  if ((!$n_Lcom_swarm_models_ServiceStatus$)) {
+    $n_Lcom_swarm_models_ServiceStatus$ = new $c_Lcom_swarm_models_ServiceStatus$();
+  }
+  return $n_Lcom_swarm_models_ServiceStatus$;
+}
 /** @constructor */
 function $c_Lcom_swarm_models_Stack$() {
   this.Lcom_swarm_models_Stack$__f_derived$NativeConverter$lzy3 = null;
@@ -24048,8 +24258,8 @@ $c_Lcom_swarm_models_Stack$.prototype.toString__T = (function() {
 });
 $c_Lcom_swarm_models_Stack$.prototype.derived$NativeConverter__Lorg_getshaka_nativeconverter_NativeConverter = (function() {
   if ((!this.Lcom_swarm_models_Stack$__f_derived$NativeConverterbitmap$3)) {
-    var m$proxy143 = $m_Lcom_swarm_models_Stack$();
-    this.Lcom_swarm_models_Stack$__f_derived$NativeConverter$lzy3 = new $c_Lcom_swarm_models_Stack$$anon$3(m$proxy143);
+    var m$proxy13 = $m_Lcom_swarm_models_Stack$();
+    this.Lcom_swarm_models_Stack$__f_derived$NativeConverter$lzy3 = new $c_Lcom_swarm_models_Stack$$anon$7(m$proxy13);
     this.Lcom_swarm_models_Stack$__f_derived$NativeConverterbitmap$3 = true;
   }
   return this.Lcom_swarm_models_Stack$__f_derived$NativeConverter$lzy3;
@@ -27667,8 +27877,8 @@ $c_Lcom_swarm_models_AwsBuild.prototype.equals__O__Z = (function(x$0) {
   if ((this === x$0)) {
     return true;
   } else if ((x$0 instanceof $c_Lcom_swarm_models_AwsBuild)) {
-    var x18 = $as_Lcom_swarm_models_AwsBuild(x$0);
-    return ((((((((((((((this.Lcom_swarm_models_AwsBuild__f_id === $n(x18).Lcom_swarm_models_AwsBuild__f_id) && (this.Lcom_swarm_models_AwsBuild__f_awsCodebuildAppId === $n(x18).Lcom_swarm_models_AwsBuild__f_awsCodebuildAppId)) && (this.Lcom_swarm_models_AwsBuild__f_buildId === $n(x18).Lcom_swarm_models_AwsBuild__f_buildId)) && (this.Lcom_swarm_models_AwsBuild__f_logsGroupName === $n(x18).Lcom_swarm_models_AwsBuild__f_logsGroupName)) && (this.Lcom_swarm_models_AwsBuild__f_logsStreamName === $n(x18).Lcom_swarm_models_AwsBuild__f_logsStreamName)) && (this.Lcom_swarm_models_AwsBuild__f_logsDeepLink === $n(x18).Lcom_swarm_models_AwsBuild__f_logsDeepLink)) && (this.Lcom_swarm_models_AwsBuild__f_startTime === $n(x18).Lcom_swarm_models_AwsBuild__f_startTime)) && (this.Lcom_swarm_models_AwsBuild__f_endTime === $n(x18).Lcom_swarm_models_AwsBuild__f_endTime)) && (this.Lcom_swarm_models_AwsBuild__f_currentPhase === $n(x18).Lcom_swarm_models_AwsBuild__f_currentPhase)) && (this.Lcom_swarm_models_AwsBuild__f_buildStatus === $n(x18).Lcom_swarm_models_AwsBuild__f_buildStatus)) && (this.Lcom_swarm_models_AwsBuild__f_appVersionTag === $n(x18).Lcom_swarm_models_AwsBuild__f_appVersionTag)) && (this.Lcom_swarm_models_AwsBuild__f_createdAt === $n(x18).Lcom_swarm_models_AwsBuild__f_createdAt)) && (this.Lcom_swarm_models_AwsBuild__f_updatedAt === $n(x18).Lcom_swarm_models_AwsBuild__f_updatedAt)) && ($n(x18), true));
+    var x19 = $as_Lcom_swarm_models_AwsBuild(x$0);
+    return ((((((((((((((this.Lcom_swarm_models_AwsBuild__f_id === $n(x19).Lcom_swarm_models_AwsBuild__f_id) && (this.Lcom_swarm_models_AwsBuild__f_awsCodebuildAppId === $n(x19).Lcom_swarm_models_AwsBuild__f_awsCodebuildAppId)) && (this.Lcom_swarm_models_AwsBuild__f_buildId === $n(x19).Lcom_swarm_models_AwsBuild__f_buildId)) && (this.Lcom_swarm_models_AwsBuild__f_logsGroupName === $n(x19).Lcom_swarm_models_AwsBuild__f_logsGroupName)) && (this.Lcom_swarm_models_AwsBuild__f_logsStreamName === $n(x19).Lcom_swarm_models_AwsBuild__f_logsStreamName)) && (this.Lcom_swarm_models_AwsBuild__f_logsDeepLink === $n(x19).Lcom_swarm_models_AwsBuild__f_logsDeepLink)) && (this.Lcom_swarm_models_AwsBuild__f_startTime === $n(x19).Lcom_swarm_models_AwsBuild__f_startTime)) && (this.Lcom_swarm_models_AwsBuild__f_endTime === $n(x19).Lcom_swarm_models_AwsBuild__f_endTime)) && (this.Lcom_swarm_models_AwsBuild__f_currentPhase === $n(x19).Lcom_swarm_models_AwsBuild__f_currentPhase)) && (this.Lcom_swarm_models_AwsBuild__f_buildStatus === $n(x19).Lcom_swarm_models_AwsBuild__f_buildStatus)) && (this.Lcom_swarm_models_AwsBuild__f_appVersionTag === $n(x19).Lcom_swarm_models_AwsBuild__f_appVersionTag)) && (this.Lcom_swarm_models_AwsBuild__f_createdAt === $n(x19).Lcom_swarm_models_AwsBuild__f_createdAt)) && (this.Lcom_swarm_models_AwsBuild__f_updatedAt === $n(x19).Lcom_swarm_models_AwsBuild__f_updatedAt)) && ($n(x19), true));
   } else {
     return false;
   }
@@ -27869,8 +28079,8 @@ $c_Lcom_swarm_models_AwsCodeBuildApp.prototype.equals__O__Z = (function(x$0) {
   if ((this === x$0)) {
     return true;
   } else if ((x$0 instanceof $c_Lcom_swarm_models_AwsCodeBuildApp)) {
-    var x14 = $as_Lcom_swarm_models_AwsCodeBuildApp(x$0);
-    return ((((((((((((((((this.Lcom_swarm_models_AwsCodeBuildApp__f_id === $n(x14).Lcom_swarm_models_AwsCodeBuildApp__f_id) && (this.Lcom_swarm_models_AwsCodeBuildApp__f_stackId === $n(x14).Lcom_swarm_models_AwsCodeBuildApp__f_stackId)) && (this.Lcom_swarm_models_AwsCodeBuildApp__f_building === $n(x14).Lcom_swarm_models_AwsCodeBuildApp__f_building)) && (this.Lcom_swarm_models_AwsCodeBuildApp__f_alias === $n(x14).Lcom_swarm_models_AwsCodeBuildApp__f_alias)) && (this.Lcom_swarm_models_AwsCodeBuildApp__f_stackVarName === $n(x14).Lcom_swarm_models_AwsCodeBuildApp__f_stackVarName)) && (this.Lcom_swarm_models_AwsCodeBuildApp__f_versionTag === $n(x14).Lcom_swarm_models_AwsCodeBuildApp__f_versionTag)) && (this.Lcom_swarm_models_AwsCodeBuildApp__f_awsEcrRepositoryName === $n(x14).Lcom_swarm_models_AwsCodeBuildApp__f_awsEcrRepositoryName)) && (this.Lcom_swarm_models_AwsCodeBuildApp__f_awsAccountId === $n(x14).Lcom_swarm_models_AwsCodeBuildApp__f_awsAccountId)) && (this.Lcom_swarm_models_AwsCodeBuildApp__f_awsRegion === $n(x14).Lcom_swarm_models_AwsCodeBuildApp__f_awsRegion)) && (this.Lcom_swarm_models_AwsCodeBuildApp__f_awsUrl === $n(x14).Lcom_swarm_models_AwsCodeBuildApp__f_awsUrl)) && (this.Lcom_swarm_models_AwsCodeBuildApp__f_awsProjectName === $n(x14).Lcom_swarm_models_AwsCodeBuildApp__f_awsProjectName)) && (this.Lcom_swarm_models_AwsCodeBuildApp__f_codeBase === $n(x14).Lcom_swarm_models_AwsCodeBuildApp__f_codeBase)) && (this.Lcom_swarm_models_AwsCodeBuildApp__f_buildVars === $n(x14).Lcom_swarm_models_AwsCodeBuildApp__f_buildVars)) && (this.Lcom_swarm_models_AwsCodeBuildApp__f_lastBuildAt === $n(x14).Lcom_swarm_models_AwsCodeBuildApp__f_lastBuildAt)) && (this.Lcom_swarm_models_AwsCodeBuildApp__f_updatedAt === $n(x14).Lcom_swarm_models_AwsCodeBuildApp__f_updatedAt)) && ($n(x14), true));
+    var x15 = $as_Lcom_swarm_models_AwsCodeBuildApp(x$0);
+    return ((((((((((((((((this.Lcom_swarm_models_AwsCodeBuildApp__f_id === $n(x15).Lcom_swarm_models_AwsCodeBuildApp__f_id) && (this.Lcom_swarm_models_AwsCodeBuildApp__f_stackId === $n(x15).Lcom_swarm_models_AwsCodeBuildApp__f_stackId)) && (this.Lcom_swarm_models_AwsCodeBuildApp__f_building === $n(x15).Lcom_swarm_models_AwsCodeBuildApp__f_building)) && (this.Lcom_swarm_models_AwsCodeBuildApp__f_alias === $n(x15).Lcom_swarm_models_AwsCodeBuildApp__f_alias)) && (this.Lcom_swarm_models_AwsCodeBuildApp__f_stackVarName === $n(x15).Lcom_swarm_models_AwsCodeBuildApp__f_stackVarName)) && (this.Lcom_swarm_models_AwsCodeBuildApp__f_versionTag === $n(x15).Lcom_swarm_models_AwsCodeBuildApp__f_versionTag)) && (this.Lcom_swarm_models_AwsCodeBuildApp__f_awsEcrRepositoryName === $n(x15).Lcom_swarm_models_AwsCodeBuildApp__f_awsEcrRepositoryName)) && (this.Lcom_swarm_models_AwsCodeBuildApp__f_awsAccountId === $n(x15).Lcom_swarm_models_AwsCodeBuildApp__f_awsAccountId)) && (this.Lcom_swarm_models_AwsCodeBuildApp__f_awsRegion === $n(x15).Lcom_swarm_models_AwsCodeBuildApp__f_awsRegion)) && (this.Lcom_swarm_models_AwsCodeBuildApp__f_awsUrl === $n(x15).Lcom_swarm_models_AwsCodeBuildApp__f_awsUrl)) && (this.Lcom_swarm_models_AwsCodeBuildApp__f_awsProjectName === $n(x15).Lcom_swarm_models_AwsCodeBuildApp__f_awsProjectName)) && (this.Lcom_swarm_models_AwsCodeBuildApp__f_codeBase === $n(x15).Lcom_swarm_models_AwsCodeBuildApp__f_codeBase)) && (this.Lcom_swarm_models_AwsCodeBuildApp__f_buildVars === $n(x15).Lcom_swarm_models_AwsCodeBuildApp__f_buildVars)) && (this.Lcom_swarm_models_AwsCodeBuildApp__f_lastBuildAt === $n(x15).Lcom_swarm_models_AwsCodeBuildApp__f_lastBuildAt)) && (this.Lcom_swarm_models_AwsCodeBuildApp__f_updatedAt === $n(x15).Lcom_swarm_models_AwsCodeBuildApp__f_updatedAt)) && ($n(x15), true));
   } else {
     return false;
   }
@@ -27989,18 +28199,18 @@ $c_Lcom_swarm_models_CmdResult.prototype.equals__O__Z = (function(x$0) {
   if ((this === x$0)) {
     return true;
   } else if ((x$0 instanceof $c_Lcom_swarm_models_CmdResult)) {
-    var x6 = $as_Lcom_swarm_models_CmdResult(x$0);
+    var x7 = $as_Lcom_swarm_models_CmdResult(x$0);
     var x = this.Lcom_swarm_models_CmdResult__f_error;
-    var x$2 = $n(x6).Lcom_swarm_models_CmdResult__f_error;
+    var x$2 = $n(x7).Lcom_swarm_models_CmdResult__f_error;
     if (((x === null) ? (x$2 === null) : $n(x).equals__O__Z(x$2))) {
       var x$3 = this.Lcom_swarm_models_CmdResult__f_messages;
-      var x$4 = $n(x6).Lcom_swarm_models_CmdResult__f_messages;
+      var x$4 = $n(x7).Lcom_swarm_models_CmdResult__f_messages;
       var $x_1 = ((x$3 === null) ? (x$4 === null) : $n(x$3).equals__O__Z(x$4));
     } else {
       var $x_1 = false;
     }
     if ($x_1) {
-      $n(x6);
+      $n(x7);
       return true;
     } else {
       return false;
@@ -28200,6 +28410,216 @@ $c_Lcom_swarm_models_Service.prototype.serviceName__T = (function() {
     return this.Lcom_swarm_models_Service__f_name;
   }
 });
+$c_Lcom_swarm_models_Service.prototype.imageName__s_Option = (function() {
+  var this$1 = $n(this.Lcom_swarm_models_Service__f_image);
+  if (this$1.isEmpty__Z()) {
+    return $m_s_None$();
+  } else {
+    var x0 = this$1.get__O();
+    var _$1 = $as_T(x0);
+    $m_sc_StringOps$();
+    matchResult5: {
+      var value;
+      _return: {
+        var this$4 = $n(_$1);
+        var len = this$4.length;
+        var i = 0;
+        while ((i < len)) {
+          var this$5 = $n(_$1);
+          var index = i;
+          var x0$1 = $charAt(this$5, index);
+          if ((x0$1 === 58)) {
+            var x7 = i;
+            break _return;
+          }
+          i = ((1 + i) | 0);
+        }
+        var x7 = (-1);
+      }
+      if ((x7 === (-1))) {
+        var value = _$1;
+        break matchResult5;
+      }
+      var this$6 = $n(_$1);
+      var length = this$6.length;
+      if ((((x7 | x7) | ((length - x7) | 0)) < 0)) {
+        if ((x7 < 0)) {
+          $charAt(this$6, (-1));
+        }
+        $charAt(this$6, x7);
+      }
+      var value = $as_T(this$6.substring(0, x7));
+    }
+    return new $c_s_Some(value);
+  }
+});
+$c_Lcom_swarm_models_Service.prototype.imageVersion__s_Option = (function() {
+  var this$1 = $n(this.Lcom_swarm_models_Service__f_image);
+  if (this$1.isEmpty__Z()) {
+    var $x_1 = true;
+  } else {
+    var x0 = this$1.get__O();
+    var _$3 = $as_T(x0);
+    $m_sc_StringOps$();
+    var this$4 = $n(_$3);
+    var $x_1 = (!(this$4 === ""));
+  }
+  if ($x_1) {
+    var this$5 = this$1;
+  } else {
+    var this$5 = $m_s_None$();
+  }
+  if (this$5.isEmpty__Z()) {
+    var this$15 = $m_s_None$();
+  } else {
+    var x0$1 = this$5.get__O();
+    var _$4 = $as_T(x0$1);
+    var $x_2 = $m_sc_StringOps$();
+    $m_sc_StringOps$();
+    matchResult4: {
+      var x;
+      _return: {
+        var this$8 = $n(_$4);
+        var len = this$8.length;
+        var i = 0;
+        while ((i < len)) {
+          var this$9 = $n(_$4);
+          var index = i;
+          var x0$2 = $charAt(this$9, index);
+          if ((x0$2 === 58)) {
+            var x6 = i;
+            break _return;
+          }
+          i = ((1 + i) | 0);
+        }
+        var x6 = (-1);
+      }
+      if ((x6 === (-1))) {
+        var x = "";
+        break matchResult4;
+      }
+      var this$10 = $n(_$4);
+      var length = this$10.length;
+      if (((x6 >>> 0) > (length >>> 0))) {
+        $charAt(this$10, x6);
+      }
+      var x = $as_T(this$10.substring(x6));
+    }
+    var value = $x_2.drop$extension__T__I__T(x, 1);
+    var this$15 = new $c_s_Some(value);
+  }
+  if (this$15.isEmpty__Z()) {
+    return $m_s_None$();
+  } else {
+    var x0$3 = this$15.get__O();
+    var t = $as_T(x0$3);
+    var this$16 = $n(t);
+    if ((this$16 === "")) {
+      var value$1 = "latest";
+    } else {
+      var value$1 = t;
+    }
+    return new $c_s_Some(value$1);
+  }
+});
+$c_Lcom_swarm_models_Service.prototype.status__Lcom_swarm_models_ServiceStatus = (function() {
+  var this$1 = $n(this.Lcom_swarm_models_Service__f_desiredState);
+  var desired = $as_T((this$1.isEmpty__Z() ? "" : this$1.get__O()));
+  $m_sc_StringOps$();
+  var this$2 = $n(this.Lcom_swarm_models_Service__f_currentState);
+  var x = $as_T((this$2.isEmpty__Z() ? "" : this$2.get__O()));
+  matchResult5: {
+    var current;
+    _return: {
+      var this$5 = $n(x);
+      var len = this$5.length;
+      var i = 0;
+      while ((i < len)) {
+        var this$6 = $n(x);
+        var index = i;
+        var x0 = $charAt(this$6, index);
+        if ((x0 === 32)) {
+          var x7 = i;
+          break _return;
+        }
+        i = ((1 + i) | 0);
+      }
+      var x7 = (-1);
+    }
+    if ((x7 === (-1))) {
+      var current = x;
+      break matchResult5;
+    }
+    var this$7 = $n(x);
+    var length = this$7.length;
+    if ((((x7 | x7) | ((length - x7) | 0)) < 0)) {
+      if ((x7 < 0)) {
+        $charAt(this$7, (-1));
+      }
+      $charAt(this$7, x7);
+    }
+    var current = $as_T(this$7.substring(0, x7));
+  }
+  var this$9 = $n(this.Lcom_swarm_models_Service__f_replicas);
+  if (this$9.isEmpty__Z()) {
+    var $x_1 = $m_s_None$();
+  } else {
+    var x0$1 = this$9.get__O();
+    var _$7 = $as_T(x0$1);
+    $m_sc_StringOps$();
+    $m_sc_StringOps$();
+    matchResult5$1: {
+      var x$1;
+      _return$1: {
+        var this$12 = $n(_$7);
+        var len$1 = this$12.length;
+        var i$1 = 0;
+        while ((i$1 < len$1)) {
+          var this$13 = $n(_$7);
+          var index$1 = i$1;
+          var x0$2 = $charAt(this$13, index$1);
+          var codePoint = x0$2;
+          if ((!$m_jl_UnicodeData$().isDigit__I__Z(codePoint))) {
+            var x7$1 = i$1;
+            break _return$1;
+          }
+          i$1 = ((1 + i$1) | 0);
+        }
+        var x7$1 = (-1);
+      }
+      if ((x7$1 === (-1))) {
+        var x$1 = _$7;
+        break matchResult5$1;
+      }
+      var this$16 = $n(_$7);
+      var length$1 = this$16.length;
+      if ((((x7$1 | x7$1) | ((length$1 - x7$1) | 0)) < 0)) {
+        if ((x7$1 < 0)) {
+          $charAt(this$16, (-1));
+        }
+        $charAt(this$16, x7$1);
+      }
+      var x$1 = $as_T(this$16.substring(0, x7$1));
+    }
+    var $x_1 = $m_sc_StringParsers$().parseInt__T__s_Option(x$1);
+  }
+  var this$20 = $n($x_1);
+  var running = $uI((this$20.isEmpty__Z() ? 0 : this$20.get__O()));
+  var this$21 = $n(this.Lcom_swarm_models_Service__f_replicas);
+  if ((!this$21.isEmpty__Z())) {
+    var x0$3 = this$21.get__O();
+    var _$9 = $as_T(x0$3);
+    var this$22 = $n(_$9);
+    var $x_2 = $uZ(this$22.startsWith("0/0"));
+  } else {
+    var $x_2 = false;
+  }
+  if ($x_2) {
+    return $s_Lcom_swarm_models_ServiceStatus$__Off__Lcom_swarm_models_ServiceStatus();
+  } else {
+    return (((desired === "Running") && (current === "Running")) ? $s_Lcom_swarm_models_ServiceStatus$__Up__Lcom_swarm_models_ServiceStatus() : ((running > 0) ? $s_Lcom_swarm_models_ServiceStatus$__Partial__Lcom_swarm_models_ServiceStatus() : $s_Lcom_swarm_models_ServiceStatus$__Down__Lcom_swarm_models_ServiceStatus()));
+  }
+});
 function $as_Lcom_swarm_models_Service(obj) {
   return (((obj instanceof $c_Lcom_swarm_models_Service) || (obj === null)) ? obj : $throwClassCastException(obj, "com.swarm.models.Service"));
 }
@@ -28266,8 +28686,8 @@ $c_Lcom_swarm_models_Stack.prototype.equals__O__Z = (function(x$0) {
   if ((this === x$0)) {
     return true;
   } else if ((x$0 instanceof $c_Lcom_swarm_models_Stack)) {
-    var x10 = $as_Lcom_swarm_models_Stack(x$0);
-    return ((((((this.Lcom_swarm_models_Stack__f_id === $n(x10).Lcom_swarm_models_Stack__f_id) && (this.Lcom_swarm_models_Stack__f_enabled === $n(x10).Lcom_swarm_models_Stack__f_enabled)) && (this.Lcom_swarm_models_Stack__f_name === $n(x10).Lcom_swarm_models_Stack__f_name)) && (this.Lcom_swarm_models_Stack__f_content === $n(x10).Lcom_swarm_models_Stack__f_content)) && (this.Lcom_swarm_models_Stack__f_updatedAt === $n(x10).Lcom_swarm_models_Stack__f_updatedAt)) && ($n(x10), true));
+    var x11 = $as_Lcom_swarm_models_Stack(x$0);
+    return ((((((this.Lcom_swarm_models_Stack__f_id === $n(x11).Lcom_swarm_models_Stack__f_id) && (this.Lcom_swarm_models_Stack__f_enabled === $n(x11).Lcom_swarm_models_Stack__f_enabled)) && (this.Lcom_swarm_models_Stack__f_name === $n(x11).Lcom_swarm_models_Stack__f_name)) && (this.Lcom_swarm_models_Stack__f_content === $n(x11).Lcom_swarm_models_Stack__f_content)) && (this.Lcom_swarm_models_Stack__f_updatedAt === $n(x11).Lcom_swarm_models_Stack__f_updatedAt)) && ($n(x11), true));
   } else {
     return false;
   }
@@ -32723,6 +33143,25 @@ function $h_Lcom_swarm_api_WebSocketClient$WsMsgType() {
 }
 $h_Lcom_swarm_api_WebSocketClient$WsMsgType.prototype = $c_Lcom_swarm_api_WebSocketClient$WsMsgType.prototype;
 $c_Lcom_swarm_api_WebSocketClient$WsMsgType.prototype.productIterator__sc_Iterator = (function() {
+  return new $c_s_Product$$anon$1(this);
+});
+function $ct_Lcom_swarm_models_ServiceStatus__T__T__($thiz, label, css) {
+  $thiz.Lcom_swarm_models_ServiceStatus__f_label = label;
+  $thiz.Lcom_swarm_models_ServiceStatus__f_css = css;
+  return $thiz;
+}
+/** @constructor */
+function $c_Lcom_swarm_models_ServiceStatus() {
+  this.Lcom_swarm_models_ServiceStatus__f_label = null;
+  this.Lcom_swarm_models_ServiceStatus__f_css = null;
+}
+$c_Lcom_swarm_models_ServiceStatus.prototype = new $h_O();
+$c_Lcom_swarm_models_ServiceStatus.prototype.constructor = $c_Lcom_swarm_models_ServiceStatus;
+/** @constructor */
+function $h_Lcom_swarm_models_ServiceStatus() {
+}
+$h_Lcom_swarm_models_ServiceStatus.prototype = $c_Lcom_swarm_models_ServiceStatus.prototype;
+$c_Lcom_swarm_models_ServiceStatus.prototype.productIterator__sc_Iterator = (function() {
   return new $c_s_Product$$anon$1(this);
 });
 /** @constructor */
@@ -44841,6 +45280,174 @@ var $d_Lcom_swarm_api_WebSocketClient$WsMsgType$$anon$1 = new $TypeData().initCl
   s_deriving_Mirror$Singleton: 1
 }));
 /** @constructor */
+function $c_Lcom_swarm_models_ServiceStatus$$anon$2() {
+  this.Lcom_swarm_models_ServiceStatus__f_label = null;
+  this.Lcom_swarm_models_ServiceStatus__f_css = null;
+  $ct_Lcom_swarm_models_ServiceStatus__T__T__(this, "UP", "up");
+}
+$c_Lcom_swarm_models_ServiceStatus$$anon$2.prototype = new $h_Lcom_swarm_models_ServiceStatus();
+$c_Lcom_swarm_models_ServiceStatus$$anon$2.prototype.constructor = $c_Lcom_swarm_models_ServiceStatus$$anon$2;
+/** @constructor */
+function $h_Lcom_swarm_models_ServiceStatus$$anon$2() {
+}
+$h_Lcom_swarm_models_ServiceStatus$$anon$2.prototype = $c_Lcom_swarm_models_ServiceStatus$$anon$2.prototype;
+$c_Lcom_swarm_models_ServiceStatus$$anon$2.prototype.productArity__I = (function() {
+  return 0;
+});
+$c_Lcom_swarm_models_ServiceStatus$$anon$2.prototype.productElement__I__O = (function(n) {
+  return $f_sr_EnumValue__productElement__I__O(this, n);
+});
+$c_Lcom_swarm_models_ServiceStatus$$anon$2.prototype.productPrefix__T = (function() {
+  return "Up";
+});
+$c_Lcom_swarm_models_ServiceStatus$$anon$2.prototype.toString__T = (function() {
+  return "Up";
+});
+$c_Lcom_swarm_models_ServiceStatus$$anon$2.prototype.hashCode__I = (function() {
+  return $f_T__hashCode__I("Up");
+});
+$c_Lcom_swarm_models_ServiceStatus$$anon$2.prototype.fromProduct__s_Product__O = (function(p) {
+  return this;
+});
+var $d_Lcom_swarm_models_ServiceStatus$$anon$2 = new $TypeData().initClass($c_Lcom_swarm_models_ServiceStatus$$anon$2, "com.swarm.models.ServiceStatus$$anon$2", ({
+  Lcom_swarm_models_ServiceStatus$$anon$2: 1,
+  Lcom_swarm_models_ServiceStatus: 1,
+  s_Equals: 1,
+  s_Product: 1,
+  Ljava_io_Serializable: 1,
+  s_reflect_Enum: 1,
+  sr_EnumValue: 1,
+  s_deriving_Mirror: 1,
+  s_deriving_Mirror$Product: 1,
+  s_deriving_Mirror$Singleton: 1
+}));
+/** @constructor */
+function $c_Lcom_swarm_models_ServiceStatus$$anon$3() {
+  this.Lcom_swarm_models_ServiceStatus__f_label = null;
+  this.Lcom_swarm_models_ServiceStatus__f_css = null;
+  $ct_Lcom_swarm_models_ServiceStatus__T__T__(this, "PARTIAL", "partial");
+}
+$c_Lcom_swarm_models_ServiceStatus$$anon$3.prototype = new $h_Lcom_swarm_models_ServiceStatus();
+$c_Lcom_swarm_models_ServiceStatus$$anon$3.prototype.constructor = $c_Lcom_swarm_models_ServiceStatus$$anon$3;
+/** @constructor */
+function $h_Lcom_swarm_models_ServiceStatus$$anon$3() {
+}
+$h_Lcom_swarm_models_ServiceStatus$$anon$3.prototype = $c_Lcom_swarm_models_ServiceStatus$$anon$3.prototype;
+$c_Lcom_swarm_models_ServiceStatus$$anon$3.prototype.productArity__I = (function() {
+  return 0;
+});
+$c_Lcom_swarm_models_ServiceStatus$$anon$3.prototype.productElement__I__O = (function(n) {
+  return $f_sr_EnumValue__productElement__I__O(this, n);
+});
+$c_Lcom_swarm_models_ServiceStatus$$anon$3.prototype.productPrefix__T = (function() {
+  return "Partial";
+});
+$c_Lcom_swarm_models_ServiceStatus$$anon$3.prototype.toString__T = (function() {
+  return "Partial";
+});
+$c_Lcom_swarm_models_ServiceStatus$$anon$3.prototype.hashCode__I = (function() {
+  return $f_T__hashCode__I("Partial");
+});
+$c_Lcom_swarm_models_ServiceStatus$$anon$3.prototype.fromProduct__s_Product__O = (function(p) {
+  return this;
+});
+var $d_Lcom_swarm_models_ServiceStatus$$anon$3 = new $TypeData().initClass($c_Lcom_swarm_models_ServiceStatus$$anon$3, "com.swarm.models.ServiceStatus$$anon$3", ({
+  Lcom_swarm_models_ServiceStatus$$anon$3: 1,
+  Lcom_swarm_models_ServiceStatus: 1,
+  s_Equals: 1,
+  s_Product: 1,
+  Ljava_io_Serializable: 1,
+  s_reflect_Enum: 1,
+  sr_EnumValue: 1,
+  s_deriving_Mirror: 1,
+  s_deriving_Mirror$Product: 1,
+  s_deriving_Mirror$Singleton: 1
+}));
+/** @constructor */
+function $c_Lcom_swarm_models_ServiceStatus$$anon$4() {
+  this.Lcom_swarm_models_ServiceStatus__f_label = null;
+  this.Lcom_swarm_models_ServiceStatus__f_css = null;
+  $ct_Lcom_swarm_models_ServiceStatus__T__T__(this, "DOWN", "down");
+}
+$c_Lcom_swarm_models_ServiceStatus$$anon$4.prototype = new $h_Lcom_swarm_models_ServiceStatus();
+$c_Lcom_swarm_models_ServiceStatus$$anon$4.prototype.constructor = $c_Lcom_swarm_models_ServiceStatus$$anon$4;
+/** @constructor */
+function $h_Lcom_swarm_models_ServiceStatus$$anon$4() {
+}
+$h_Lcom_swarm_models_ServiceStatus$$anon$4.prototype = $c_Lcom_swarm_models_ServiceStatus$$anon$4.prototype;
+$c_Lcom_swarm_models_ServiceStatus$$anon$4.prototype.productArity__I = (function() {
+  return 0;
+});
+$c_Lcom_swarm_models_ServiceStatus$$anon$4.prototype.productElement__I__O = (function(n) {
+  return $f_sr_EnumValue__productElement__I__O(this, n);
+});
+$c_Lcom_swarm_models_ServiceStatus$$anon$4.prototype.productPrefix__T = (function() {
+  return "Down";
+});
+$c_Lcom_swarm_models_ServiceStatus$$anon$4.prototype.toString__T = (function() {
+  return "Down";
+});
+$c_Lcom_swarm_models_ServiceStatus$$anon$4.prototype.hashCode__I = (function() {
+  return $f_T__hashCode__I("Down");
+});
+$c_Lcom_swarm_models_ServiceStatus$$anon$4.prototype.fromProduct__s_Product__O = (function(p) {
+  return this;
+});
+var $d_Lcom_swarm_models_ServiceStatus$$anon$4 = new $TypeData().initClass($c_Lcom_swarm_models_ServiceStatus$$anon$4, "com.swarm.models.ServiceStatus$$anon$4", ({
+  Lcom_swarm_models_ServiceStatus$$anon$4: 1,
+  Lcom_swarm_models_ServiceStatus: 1,
+  s_Equals: 1,
+  s_Product: 1,
+  Ljava_io_Serializable: 1,
+  s_reflect_Enum: 1,
+  sr_EnumValue: 1,
+  s_deriving_Mirror: 1,
+  s_deriving_Mirror$Product: 1,
+  s_deriving_Mirror$Singleton: 1
+}));
+/** @constructor */
+function $c_Lcom_swarm_models_ServiceStatus$$anon$5() {
+  this.Lcom_swarm_models_ServiceStatus__f_label = null;
+  this.Lcom_swarm_models_ServiceStatus__f_css = null;
+  $ct_Lcom_swarm_models_ServiceStatus__T__T__(this, "OFF", "off");
+}
+$c_Lcom_swarm_models_ServiceStatus$$anon$5.prototype = new $h_Lcom_swarm_models_ServiceStatus();
+$c_Lcom_swarm_models_ServiceStatus$$anon$5.prototype.constructor = $c_Lcom_swarm_models_ServiceStatus$$anon$5;
+/** @constructor */
+function $h_Lcom_swarm_models_ServiceStatus$$anon$5() {
+}
+$h_Lcom_swarm_models_ServiceStatus$$anon$5.prototype = $c_Lcom_swarm_models_ServiceStatus$$anon$5.prototype;
+$c_Lcom_swarm_models_ServiceStatus$$anon$5.prototype.productArity__I = (function() {
+  return 0;
+});
+$c_Lcom_swarm_models_ServiceStatus$$anon$5.prototype.productElement__I__O = (function(n) {
+  return $f_sr_EnumValue__productElement__I__O(this, n);
+});
+$c_Lcom_swarm_models_ServiceStatus$$anon$5.prototype.productPrefix__T = (function() {
+  return "Off";
+});
+$c_Lcom_swarm_models_ServiceStatus$$anon$5.prototype.toString__T = (function() {
+  return "Off";
+});
+$c_Lcom_swarm_models_ServiceStatus$$anon$5.prototype.hashCode__I = (function() {
+  return $f_T__hashCode__I("Off");
+});
+$c_Lcom_swarm_models_ServiceStatus$$anon$5.prototype.fromProduct__s_Product__O = (function(p) {
+  return this;
+});
+var $d_Lcom_swarm_models_ServiceStatus$$anon$5 = new $TypeData().initClass($c_Lcom_swarm_models_ServiceStatus$$anon$5, "com.swarm.models.ServiceStatus$$anon$5", ({
+  Lcom_swarm_models_ServiceStatus$$anon$5: 1,
+  Lcom_swarm_models_ServiceStatus: 1,
+  s_Equals: 1,
+  s_Product: 1,
+  Ljava_io_Serializable: 1,
+  s_reflect_Enum: 1,
+  sr_EnumValue: 1,
+  s_deriving_Mirror: 1,
+  s_deriving_Mirror$Product: 1,
+  s_deriving_Mirror$Singleton: 1
+}));
+/** @constructor */
 function $c_Lcom_swarm_pages_Index$DrawerMenuItem$$anon$1(\u03b4name$2, _$ordinal$2) {
   this.Lcom_swarm_pages_Index$DrawerMenuItem$$anon$1__f_$name$1 = null;
   this.Lcom_swarm_pages_Index$DrawerMenuItem$$anon$1__f_$name$1 = \u03b4name$2;
@@ -48223,8 +48830,6 @@ function $c_Lcom_raquo_laminar_api_package$$anon$1() {
   this.Lcom_raquo_laminar_api_package$$anon$1__f_h1bitmap$1 = false;
   this.Lcom_raquo_laminar_api_package$$anon$1__f_h2$lzy1 = null;
   this.Lcom_raquo_laminar_api_package$$anon$1__f_h2bitmap$1 = false;
-  this.Lcom_raquo_laminar_api_package$$anon$1__f_h4$lzy1 = null;
-  this.Lcom_raquo_laminar_api_package$$anon$1__f_h4bitmap$1 = false;
   this.Lcom_raquo_laminar_api_package$$anon$1__f_a$lzy1 = null;
   this.Lcom_raquo_laminar_api_package$$anon$1__f_abitmap$1 = false;
   this.Lcom_raquo_laminar_api_package$$anon$1__f_small$lzy1 = null;
@@ -48354,13 +48959,6 @@ $c_Lcom_raquo_laminar_api_package$$anon$1.prototype.h2__Lcom_raquo_laminar_tags_
     this.Lcom_raquo_laminar_api_package$$anon$1__f_h2bitmap$1 = true;
   }
   return this.Lcom_raquo_laminar_api_package$$anon$1__f_h2$lzy1;
-});
-$c_Lcom_raquo_laminar_api_package$$anon$1.prototype.h4__Lcom_raquo_laminar_tags_HtmlTag = (function() {
-  if ((!this.Lcom_raquo_laminar_api_package$$anon$1__f_h4bitmap$1)) {
-    this.Lcom_raquo_laminar_api_package$$anon$1__f_h4$lzy1 = new $c_Lcom_raquo_laminar_tags_HtmlTag("h4", false);
-    this.Lcom_raquo_laminar_api_package$$anon$1__f_h4bitmap$1 = true;
-  }
-  return this.Lcom_raquo_laminar_api_package$$anon$1__f_h4$lzy1;
 });
 $c_Lcom_raquo_laminar_api_package$$anon$1.prototype.a__Lcom_raquo_laminar_tags_HtmlTag = (function() {
   if ((!this.Lcom_raquo_laminar_api_package$$anon$1__f_abitmap$1)) {
@@ -58808,6 +59406,10 @@ var $t_Lcom_swarm_api_WebSocketClient$WsMsgType$__info = null;
 var $t_Lcom_swarm_api_WebSocketClient$WsMsgType$__log = null;
 var $t_Lcom_swarm_api_WebSocketClient$WsMsgType$__stopped = null;
 var $t_Lcom_swarm_api_WebSocketClient$WsMsgType$__awsLogsStreamStart = null;
+var $t_Lcom_swarm_models_ServiceStatus$__Up = null;
+var $t_Lcom_swarm_models_ServiceStatus$__Partial = null;
+var $t_Lcom_swarm_models_ServiceStatus$__Down = null;
+var $t_Lcom_swarm_models_ServiceStatus$__Off = null;
 var $t_Lcom_swarm_pages_Index$DrawerMenuItem$__Home = null;
 var $t_Lcom_swarm_pages_Index$DrawerMenuItem$__Stack = null;
 var $t_Lcom_swarm_pages_Index$DrawerMenuItem$__Stats = null;

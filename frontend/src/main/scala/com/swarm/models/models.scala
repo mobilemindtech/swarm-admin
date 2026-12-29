@@ -19,6 +19,29 @@ case class Service(
 ) derives NativeConverter:
   def serviceName = if name.contains(".") then name.split("\\.")(0) else name
 
+  // image is name:tag, without registry and digest; no tag is latest
+  def imageName: Option[String] = image.map(_.takeWhile(_ != ':'))
+  def imageVersion: Option[String] =
+    image.filter(_.nonEmpty).map(_.dropWhile(_ != ':').drop(1)).map(t => if t.isEmpty then "latest" else t)
+
+  // the desired state x the current one: "Running" x "Running 7 hours ago"
+  def status: ServiceStatus =
+    val desired = desiredState.getOrElse("")
+    val current = currentState.getOrElse("").takeWhile(_ != ' ')
+    val running = replicas.flatMap(_.takeWhile(_.isDigit).toIntOption).getOrElse(0)
+    if replicas.exists(_.startsWith("0/0")) then ServiceStatus.Off
+    else if desired == "Running" && current == "Running" then ServiceStatus.Up
+    else if running > 0 then ServiceStatus.Partial
+    else ServiceStatus.Down
+
+enum ServiceStatus(val label: String, val css: String):
+  case Up extends ServiceStatus("UP", "up")
+  // some replicas are running, others are not
+  case Partial extends ServiceStatus("PARTIAL", "partial")
+  case Down extends ServiceStatus("DOWN", "down")
+  // no replicas are wanted (scale 0)
+  case Off extends ServiceStatus("OFF", "off")
+
 case class CmdResult(error: Option[Boolean] = None, messages: Option[List[String]] = None)
   derives NativeConverter
 

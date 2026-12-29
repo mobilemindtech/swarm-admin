@@ -43,3 +43,6 @@ configs.json
 
 # compose files and logs of the services (swarm.docker.*_dir)
 backend/var/
+swarm_adm_dev
+swarm_adm_dev-shm
+swarm_adm_dev-wal

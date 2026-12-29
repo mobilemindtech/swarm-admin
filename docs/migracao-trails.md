@@ -183,7 +183,8 @@ Respostas **sem** o envelope `{data…}`: exatamente como o Node responde hoje.
 
 Auth: as rotas `/api/app/*` aceitam **Basic** (validado contra os usuários do
 Trails com `login_user`, em vez da senha fixa no código) e também `Bearer`.
-`/env*` e `/healthcheck` continuam públicas (são lidas pelos buildspecs).
+`/healthcheck` continua pública. `/env*` pede o `ENV_TOKEN` (ou as
+credenciais de `/api/app/*`).
 
 ### O que o cliente CLI (cloud4s) usa
 
@@ -228,7 +229,7 @@ A tela antiga do codebuild-app (`/`, `/app`, pug) é substituída pelo SPA.
 ## 6. API do SPA (mantida)
 
 Paths atuais em `/api/...` (stack, stats, aws/codebuild/app, aws/build,
-docker/service, docker/stack, servers) atrás de `roles: '*'` (sessão ou
+docker/service, docker/stack, servers) atrás de `roles: [admin, api]` (sessão ou
 Bearer). Controllers com `route-prefix /api`, `csrf false`, respostas com o
 helper `{data, error, message}` e chaves camelCase (parte `json` dos campos do
 ActiveRecord). Os CRUDs mantêm o formato atual (`PUT`/`DELETE` com id no body).
@@ -248,7 +249,7 @@ ActiveRecord). Os CRUDs mantêm o formato atual (`PUT`/`DELETE` com id no body).
 
 ## 8. WebSocket
 
-`LogsController` com `websocket true` e `roles {websocket *}` (autentica pelo
+`LogsController` com `websocket true` e `roles {websocket admin}` (autentica pelo
 cookie da sessão; `origin_check` ligado). Mensagens atuais mantidas
 (`{msgType, msg}`: `logStart`, `logStop`, `awsLogsStreamStart`,
 `awsLogsStreamStop`). Docker: conexão de logs da Engine API com `chan event`
@@ -422,7 +423,8 @@ Depois de publicar o Trails (`tclp install` no backend): voltar o SPA para
    -dry-run` e, sem problemas, a mesma linha sem `-dry-run`.
 3. No cloud4s: `codebuildUrl` apontando para o swarm-adm e o usuário e a
    senha do passo 1.
-4. Nos buildspecs do CodeBuild que fazem `curl .../env/...`: trocar o host.
+4. Nos buildspecs do CodeBuild que fazem `curl .../env/...`: trocar o host e mandar
+   `Authorization: Bearer $ENV_TOKEN`.
 5. Desligar o codebuild-app.
 
 ### Fase 5 (Docker via FFI e AWS via HTTP): concluída

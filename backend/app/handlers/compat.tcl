@@ -14,8 +14,12 @@
 #   POST /api/app/update/alias              {from_alias, to_alias}
 #   POST /api/app/update/codebuild-project-name  {alias, project_name}
 #
-# /healthcheck and /env* are public, as they were (the buildspecs read them
-# with curl). /api/app/* takes Basic auth with a user of this application
+# /healthcheck is public. /env* takes the token swarm.env_token (ENV_TOKEN),
+# good for nothing else, or the credentials of /api/app/*:
+#
+#   curl -fsS -H "Authorization: Bearer $ENV_TOKEN" https://HOST/env/APP
+#
+# /api/app/* takes Basic auth with a user of this application
 # (roles admin or cli, without TOTP: a user for the CLI), a Bearer token of
 # a session or the fixed token swarm.api_token.
 #
@@ -67,13 +71,34 @@ namespace eval ::compat {
     render -text ok
   }
 
+  # ---- /env
+
+  # enter of /env*: swarm.env_token, alone or as Bearer, else what
+  # /api/app/* takes
+  proc env_auth {req} {
+    set token [::swarm::cfg_or env_token ""]
+    set h [string trim [req header $req authorization]]
+    regsub -nocase {^Bearer\s+} $h "" given
+    if {$token ne "" && $given ne "" && [::trails::auth::crypto::equal $given $token]} {
+      return $req
+    }
+    auth $req
+  }
+
+  # A value of a line export VAR=value: as it is when the shell takes it so,
+  # else in single quotes (rows saved before the formats of App)
+  proc shell_value {v} {
+    if {[regexp {^[A-Za-z0-9_./:@%+=,~-]*$} $v]} { return $v }
+    string cat ' [string map {' '\\''} $v] '
+  }
+
   proc env_all {req} {
     set lines [list "#!/bin/bash\n"]
     set apps [[service] all]
     foreach app $apps {
       set var [$app prop stack_var_name]
       if {$var ne "none" && [regexp {^[A-Za-z_][A-Za-z0-9_]*$} $var]} {
-        lappend lines "export $var=[$app prop version_tag]"
+        lappend lines "export $var=[shell_value [$app prop version_tag]]"
       }
       $app destroy
     }
@@ -117,7 +142,7 @@ namespace eval ::compat {
     if {$app eq ""} { return [render -status 404 -text "not found"] }
     try {
       set lines [list "#!/bin/bash\n"]
-      dict for {k v} [build_vars $app] { lappend lines "export $k=$v" }
+      dict for {k v} [build_vars $app] { lappend lines "export $k=[shell_value $v]" }
     } finally {
       $app destroy
     }
@@ -138,15 +163,27 @@ namespace eval ::compat {
   # ---- authenticated
 
   # Successful Basic logins for some minutes (PBKDF2 costs ~0.5 s): the key
-  # is an HMAC of user and password with a key of this interpreter
+  # is an HMAC of user and password with a key of this interpreter. An entry
+  # is good while the user is active with the same password, TOTP and
+  # session_version (the state that signs the sessions)
   variable Cache {}
   variable CacheKey ""
   variable CacheTtl 300
 
-  proc Cached {user pass} {
+  # Wrong Basic logins of an address in FailPeriod seconds: from FailLimit on,
+  # 429 before the PBKDF2. The logins in the cache go on (behind a proxy, all
+  # the clients have its address)
+  variable FailLimit 20
+  variable FailPeriod 60
+
+  # The roles of the user; {} when the login is wrong. Error SWARM LIMIT
+  # after too many wrong ones
+  proc Cached {user pass remote} {
     variable Cache
     variable CacheKey
     variable CacheTtl
+    variable FailLimit
+    variable FailPeriod
     if {$CacheKey eq ""} { set CacheKey [::trails::auth::crypto::random_bytes 32] }
     set k [binary encode hex [::trails::auth::crypto::hmac sha256 $CacheKey "$user\0$pass"]]
     set now [clock seconds]
@@ -154,13 +191,31 @@ namespace eval ::compat {
       if {[lindex $v 0] < $now} { dict unset Cache $ck }
     }
     if {[dict exists $Cache $k]} {
-      return [lindex [dict get $Cache $k] 1]
+      lassign [dict get $Cache $k] - id state
+      set u [::trails::auth::get_user $id]
+      if {$u ne ""} {
+        try {
+          if {[::trails::auth::active? $u] && [::trails::auth::State $u] eq $state} {
+            return [::trails::auth::roles_of $u]
+          }
+        } finally {
+          $u destroy
+        }
+      }
+      dict unset Cache $k
+    }
+    set fails compat:fail:[binary encode hex $remote]
+    if {[::trails::cache::get $fails 0] >= $FailLimit} {
+      return -code error -errorcode {SWARM LIMIT} "too many wrong logins"
     }
     lassign [::trails::auth::login_user $user $pass] status u
-    if {$status ne "ok"} { return "" }
+    if {$status ne "ok"} {
+      ::trails::cache::incr $fails 1 $FailPeriod
+      return ""
+    }
     set roles [::trails::auth::roles_of $u]
+    dict set Cache $k [list [expr {$now + $CacheTtl}] [$u prop id] [::trails::auth::State $u]]
     $u destroy
-    dict set Cache $k [list [expr {$now + $CacheTtl}] $roles]
     return $roles
   }
 
@@ -176,7 +231,12 @@ namespace eval ::compat {
       if {![catch {encoding convertfrom utf-8 [binary decode base64 -strict $b64]} pair]
           && [set i [string first : $pair]] > 0} {
         set user [string range $pair 0 $i-1]
-        set roles [Cached $user [string range $pair $i+1 end]]
+        try {
+          set roles [Cached $user [string range $pair $i+1 end] [dict get $req remote]]
+        } trap {SWARM LIMIT} {err} {
+          variable FailPeriod
+          return [resp header [fail 429 $err] Retry-After $FailPeriod]
+        }
         if {[llength $roles]} {
           set req [req set $req user $user]
           set req [req set $req roles $roles]

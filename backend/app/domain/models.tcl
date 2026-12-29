@@ -7,6 +7,7 @@ namespace import ::trails::domain::ActiveRecord
 namespace eval ::domain {
 
   # A docker stack: the compose (content) deployed by docker stack deploy
+  # (name is an argument of that exec, where >file would be a redirection)
   oo::class create Stack {
     ActiveRecord {
       table_name stacks
@@ -19,7 +20,7 @@ namespace eval ::domain {
         updated_at {{updated_at datetime}    {json updated_at str}}
       }
       validate {
-        name    {required {max_length 100} {unique -nocase}}
+        name    {required {max_length 100} {format {^[A-Za-z0-9][A-Za-z0-9_.-]*$}} {unique -nocase}}
         content {required}
       }
       has_many {
@@ -31,6 +32,8 @@ namespace eval ::domain {
   # An app built by AWS CodeBuild into an ECR image, used by a stack
   # (stack_var_name in the compose is replaced by version_tag on deploy).
   # alias is the key of the cloud4s CLI and of the codebuild-app API.
+  # The formats: these values go to a shell (/env/:app_name, in the
+  # buildspecs) and to the host names of AWS.
   oo::class create App {
     ActiveRecord {
       table_name aws_codebuild_apps
@@ -56,12 +59,12 @@ namespace eval ::domain {
         alias                   {required {max_length 100} {format {^[A-Za-z0-9_.-]+$}} {unique -nocase}}
         stack_var_name          {required {max_length 50}}
         version_tag             {required {max_length 50}}
-        aws_ecr_repository_name {required {max_length 50}}
-        aws_account_id          {required {max_length 100}}
-        aws_region              {required {max_length 100}}
+        aws_ecr_repository_name {required {max_length 50} {format {^[A-Za-z0-9][A-Za-z0-9_./-]*$}}}
+        aws_account_id          {required {max_length 100} {format {^[0-9]+$}}}
+        aws_region              {required {max_length 100} {format {^[a-z]+(-[a-z]+)+-[0-9]+$}}}
         aws_url                 {required {max_length 200}}
         aws_project_name        {required {max_length 100}}
-        code_base               {required {max_length 100}}
+        code_base               {required {max_length 100} {format {^[A-Za-z0-9_./:@%+=,~-]+$}}}
         build_vars              {{max_length 200}}
         stack_id                {required}
       }

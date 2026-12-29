@@ -63,4 +63,20 @@ test login_json_invalid {wrong password: 401 with error} -setup make_admin -body
   list [dict get $r status] [expr {[dict get $d error] ne ""}]
 } -result {401 1}
 
+test no_cdn {the page and its CSP name no other site; each file is served} -setup {
+  set reload [::swarm::cfg_or livereload ""]
+  ::trails::configs::config set swarm livereload ""
+} -body {
+  set r [request GET /]
+  set bad {}
+  set files [regexp -all -inline {(?:src|href)="([^"]+)"} [dict get $r body]]
+  foreach {- url} $files {
+    if {![string match /public/* $url] || [dict get [request GET $url] status] != 200} { lappend bad $url }
+  }
+  list $bad [expr {[llength $files] / 2 >= 13}] [regexp {https?://} [dict get $r headers Content-Security-Policy]] \
+    [dict get [request GET /public/assets/vendor/font-awesome/fonts/fontawesome-webfont.woff2?v=4.7.0] status]
+} -cleanup {
+  ::trails::configs::config set swarm livereload $reload
+} -result {{} 1 0 200}
+
 cleanupTests

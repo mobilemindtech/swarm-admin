@@ -20,7 +20,7 @@ object ServiceLS:
 
   private val servicesVar = Var(List[Service]())
   private val message = Var[Option[String]](None)
-  private val view = Var(View.List)
+  private val view = Var(View.Large)
 
   def apply() = node()
 
@@ -80,14 +80,34 @@ object ServiceLS:
   private def items() =
     div(
       onMountCallback(_ => mount()),
-      cls("row"),
-      children <-- servicesVar.signal.map(_.map(v => {
-        div(
-          cls("col-md-2 col-6"),
-          styleAttr("background-color: #222; padding: 10px;"),
-          h4(v.name)
-        )
-      }))
+      cls("service-boxes"),
+      children <-- servicesVar.signal.map(_.map(box))
+    )
+
+  private def box(v: Service) =
+    val status = v.status
+    div(
+      cls(s"service-box ${status.css}"),
+      div(
+        cls("service-box-head"),
+        a(href(s"/docker/service/ps/${v.id}"), title(v.name), v.name),
+        span(cls("service-status"), status.label)
+      ),
+      boxLine("image", v.imageName),
+      boxLine("version", v.imageVersion),
+      boxLine("node", v.node),
+      boxLine("replicas", v.replicas),
+      boxLine("ports", v.ports),
+      boxLine("desired", v.desiredState),
+      boxLine("current", v.currentState),
+      v.err.filter(_.nonEmpty).map(e => div(cls("service-box-err"), e))
+    )
+
+  private def boxLine(label: String, value: Option[String]) =
+    div(
+      cls("service-box-line"),
+      span(label),
+      span(value.filter(_.nonEmpty).getOrElse("-"))
     )
 
   private def tb() =

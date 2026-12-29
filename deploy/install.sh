@@ -215,7 +215,9 @@ fi
 if [ ! -f "$ENV_FILE" ]; then
   say "configuration: $ENV_FILE"
   secret=$(head -c 32 /dev/urandom | od -An -tx1 | tr -d ' \n')
+  env_token=$(head -c 32 /dev/urandom | od -An -tx1 | tr -d ' \n')
   sed -e "s|^AUTH_SECRET=.*|AUTH_SECRET=$secret|" \
+      -e "s|^ENV_TOKEN=.*|ENV_TOKEN=$env_token|" \
       -e "s|/var/lib/swarm-adm|$DATA_DIR|g" "$SRC/deploy/env.example" > "$ENV_FILE"
   chmod 640 "$ENV_FILE"
   [ "$ROOT" = 1 ] && chown root:"$SVC_USER" "$ENV_FILE"

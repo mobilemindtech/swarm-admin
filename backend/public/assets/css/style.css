@@ -258,3 +258,73 @@ form .title {
 .fa-spin, .fa-selected {
   color: rgba(76, 209, 55, 1);
 }
+
+/* docker service ls: the boxes */
+.service-boxes {
+	display: grid;
+	grid-template-columns: repeat(auto-fill, minmax(min(280px, 100%), 1fr));
+	gap: 15px;
+	padding: 10px 0;
+}
+.service-box {
+	--status: #8a8f98;
+	min-width: 0;
+	padding: 12px 15px;
+	background-color: #222;
+	border-left: 4px solid var(--status);
+	border-radius: 4px;
+	text-align: left;
+}
+.service-box.up { --status: #3fb950; }
+.service-box.partial { --status: #d9a520; }
+.service-box.down { --status: #f85149; }
+.service-box-head {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 10px;
+	margin-bottom: 8px;
+}
+.service-box-head a {
+	min-width: 0;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+	font-size: 1.1rem;
+	font-weight: bold;
+}
+.service-status {
+	flex-shrink: 0;
+	color: var(--status);
+	font-size: .75rem;
+	font-weight: bold;
+}
+.service-status::before {
+	content: "";
+	display: inline-block;
+	width: 9px;
+	height: 9px;
+	margin-right: 6px;
+	border-radius: 50%;
+	background-color: var(--status);
+}
+.service-box-line {
+	display: flex;
+	gap: 10px;
+	font-size: .85rem;
+}
+.service-box-line span:first-child {
+	flex: 0 0 65px;
+	color: #8a8f98;
+}
+.service-box-line span:last-child {
+	min-width: 0;
+	color: #ddd;
+	overflow-wrap: anywhere;
+}
+.service-box-err {
+	margin-top: 8px;
+	color: #f85149;
+	font-size: .85rem;
+	overflow-wrap: anywhere;
+}

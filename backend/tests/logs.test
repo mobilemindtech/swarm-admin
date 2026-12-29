@@ -91,7 +91,7 @@ test aws_logs {the pages of GetLogEvents, then stopped when the build ends} -set
 } -body {
   ws s1 [format {{"msgType":"awsLogsStreamStart","msg":{"id":%d}}} $::build]
   wait_for {"stopped" in [types]} 15000
-  list [lmap m [sent] { list [dict get $m msgType] [string map [list $::build ID] [dict get $m msg]] }] [lrange $::logcalls 0 2]
+  list [lmap m [sent] { list [dict get $m msgType] [string map [list "to $::build " "to ID "] [dict get $m msg]] }] [lrange $::logcalls 0 2]
 } -cleanup unstub_logs -result {{{info {aws logs to ID started}} {log {line 1}} {log {line 2}} {log {line 3}} {stopped {end of logs}}} {{} f1 f2}}
 
 test aws_logs_stop {stop: no more polls} -setup {

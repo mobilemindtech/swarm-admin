@@ -1,6 +1,6 @@
 package com.swarm.util
 
-import org.scalajs.dom.document
+import org.scalajs.dom.{document, window}
 
 import scala.scalajs.js.Date
 
@@ -21,7 +21,9 @@ object Cookie:
     if expires > date.getTime() then date.setTime(expires)
     else date.setTime(date.getTime() + expires)
     val expiresAt = date.toUTCString()
-    document.cookie = s"$key=$value; expires=$expiresAt; path=$path"
+    // only this page reads it (the server takes the header Authorization)
+    val secure = if window.location.protocol == "https:" then "; Secure" else ""
+    document.cookie = s"$key=$value; expires=$expiresAt; path=$path; SameSite=Strict$secure"
 
   def getCookie(name: String): Option[String] =
     val Cookie = "([^=]+)=.+".r

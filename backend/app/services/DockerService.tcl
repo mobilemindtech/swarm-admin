@@ -1,11 +1,10 @@
 namespace import ::trails::services::Service
 
 namespace eval ::services {
-
-  # The swarm, by the Engine API (::docker), in the shapes the SPA reads
-  # (Service and CmdResult of models.scala). docker stack deploy and docker
-  # login stay with the CLI: the compose and the registry auth are of it.
-  oo::class create DockerService {
+    # The swarm, by the Engine API (::docker), in the shapes the SPA reads
+    # (Service and CmdResult of models.scala). docker stack deploy and docker
+    # login stay with the CLI: the compose and the registry auth are of it.
+    oo::class create DockerService {
     Service {}
 
     method domain {} { return ::domain::Stack }
@@ -52,42 +51,99 @@ namespace eval ::services {
 
     # ---- services
 
-    # [{id name image replicas ports}], by name
+    # [{id name image replicas ports node err desiredState currentState}], by
+    # name. The last four are of the tasks of the service (see summary)
     method services {} {
+      set services [::docker::json GET /services?status=true]
+      if {![llength $services]} { return {} }
+      set nodes [my nodes]
+      set tasks [dict create]
+      foreach t [::docker::json GET /tasks] {
+        dict lappend tasks [dict getdef $t ServiceID ""] $t
+      }
       set out {}
-      foreach s [::docker::json GET /services?status=true] {
+      foreach s $services {
+        set id [dict get $s ID]
         set spec [dict get $s Spec]
+        set name [dict get $spec Name]
         set st [dict getdef $s ServiceStatus {}]
-        set run [dict getdef $st RunningTasks 0]
-        set want [dict getdef $st DesiredTasks 0]
-        set replicas "$run/$want"
+        set replicas "[dict getdef $st RunningTasks 0]/[dict getdef $st DesiredTasks 0]"
         if {[dict exists $spec Mode Global]} { append replicas " (global)" }
         lappend out [dict create \
-          id [dict get $s ID] \
-          name [dict get $spec Name] \
+          id $id \
+          name $name \
           image [my image [dict getdef $spec TaskTemplate ContainerSpec Image ""]] \
           replicas $replicas \
-          ports [my ports [dict getdef $s Endpoint {}]]]
+          ports [my ports [dict getdef $s Endpoint {}]] \
+          {*}[my summary [my task_rows $name [dict getdef $tasks $id {}] $nodes]]]
       }
       lsort -command [list apply {{a b} { string compare [dict get $a name] [dict get $b name] }}] $out
+    }
+
+    # {node err desiredState currentState} of a service, from its task_rows:
+    # the nodes of the current tasks, and the state of the first of them that
+    # is not running (else of the first). The error of a task that is
+    # restarting is in the previous one of the same slot
+    method summary {rows} {
+      if {![llength $rows]} {
+        return [dict create node - err "" desiredState - currentState -]
+      }
+      set current [lmap r $rows {
+        if {[dict get $r desiredState] in {Shutdown Remove}} continue
+        set r
+      }]
+      if {![llength $current]} { set current [lrange $rows 0 0] }
+      set task [lindex $current 0]
+      foreach r $current {
+        if {![string match Running* [dict get $r currentState]]} { set task $r; break }
+      }
+      set err [dict get $task err]
+      if {$err eq "" && ![string match Running* [dict get $task currentState]]} {
+        foreach r $rows {
+          if {[dict get $r name] eq [dict get $task name] && [dict get $r err] ne ""} {
+            set err [dict get $r err]
+            break
+          }
+        }
+      }
+      set names [lsort -unique [lmap r $current {
+        if {[dict get $r node] eq ""} continue
+        dict get $r node
+      }]]
+      dict create \
+        node [expr {[llength $names] ? [join $names ", "] : "-"}] \
+        err $err \
+        desiredState [dict get $task desiredState] \
+        currentState [dict get $task currentState]
+    }
+
+    # id -> hostname
+    method nodes {} {
+      set nodes [dict create]
+      foreach n [::docker::json GET /nodes] {
+        dict set nodes [dict get $n ID] [dict getdef $n Description Hostname [dict get $n ID]]
+      }
+      return $nodes
     }
 
     # The tasks of a service (id or name), as docker service ps:
     # [{id name image node desiredState currentState err ports}]
     method tasks {service} {
       set svc [::docker::json GET /services/[::docker::enc $service]]
-      set name [dict get $svc Spec Name]
-      set nodes [dict create]
-      foreach n [::docker::json GET /nodes] {
-        dict set nodes [dict get $n ID] [dict getdef $n Description Hostname [dict get $n ID]]
-      }
+      set tasks [::docker::json GET /tasks?filters=[::docker::filters [dict create service [list [dict get $svc ID]]]]]
+      my task_rows [dict get $svc Spec Name] $tasks [my nodes]
+    }
+
+    # The tasks of the API (of the service name) in the shape of tasks
+    method task_rows {name tasks nodes} {
       set rows {}
-      foreach t [::docker::json GET /tasks?filters=[::docker::filters [dict create service [list [dict get $svc ID]]]]] {
+      foreach t $tasks {
         set slot [dict getdef $t Slot ""]
         set node [dict getdef $t NodeID ""]
         set status [dict getdef $t Status {}]
         set state [dict getdef $status State ""]
-        lappend rows [list [expr {$slot eq "" ? 0 : $slot}] [my seconds [dict getdef $status Timestamp ""]] [dict create \
+        set secs [my seconds [dict getdef $status Timestamp ""]]
+        lappend rows [list [expr {$slot eq "" ? 0 : $slot}] [expr {$secs eq "" ? 0 : $secs}] [dict create \
           id [dict get $t ID] \
           name "$name.[expr {$slot eq "" ? $node : $slot}]" \
           image [my image [dict getdef $t Spec ContainerSpec Image ""]] \
@@ -176,7 +232,13 @@ namespace eval ::services {
       string map $map $content
     }
 
+    # The name goes to an exec and to the filters of the API: rows saved
+    # before the format of Stack are refused here too
     method stack_by_name {name} {
+      if {![regexp {^[A-Za-z0-9][A-Za-z0-9_.-]*$} $name]} {
+        set msg "invalid stack name \"$name\": letters, digits, _ . and -"
+        return -code error -errorcode [list SWARM CMD [list $msg]] $msg
+      }
       set s [::domain::Stack find {name = :n} [dict create n $name]]
       if {$s eq ""} {
         return -code error -errorcode {SWARM NOT_FOUND} "stack $name not found"

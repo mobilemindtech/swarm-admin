@@ -54,6 +54,18 @@ test api_authenticator {/api/authenticator/enabled: the user has no TOTP} -setup
   list $st [dict get $d error] [dict get $d data]
 } -result {200 false false}
 
+test api_error_hidden {an unexpected error: the id of the request, the detail only in the log} -setup {
+  api_setup
+  rename ::api::entities ::api::entities_real
+  proc ::api::entities {list} { error "secret detail of the database" }
+} -body {
+  set r [request GET /api/stack -accept application/json -headers [dict create Authorization "Bearer $::token" X-Request-Id req-42]]
+  list [dict get $r status] [dict get [::sjson::json2dict [dict get $r body]] message]
+} -cleanup {
+  rename ::api::entities ""
+  rename ::api::entities_real ::api::entities
+} -result {500 {internal error (req-42)}}
+
 # ---- stack
 
 test stack_crud {list, save, get, update, delete; updated_at in snake case} -setup api_setup -body {
@@ -77,6 +89,21 @@ test stack_validation {name required and unique: 422 with the errors} -setup api
   lassign [api POST /api/stack {{"name":"WEB","content":"x"}}] s2 d2
   list $s1 [lsort [dict keys [dict get $d1 errors]]] $s2 [dict keys [dict get $d2 errors]]
 } -result {422 {content name} 422 name}
+
+test stack_name_format {the name is an argument of docker: no redirection, option or path} -setup api_setup -body {
+  lmap n {>/tmp/x --help a/b "a b" |sh web_1.x-y} {
+    lindex [api POST /api/stack [format {{"name":"%s","content":"x","enabled":true}} $n]] 0
+  }
+} -result {422 422 422 422 422 201}
+
+test stack_old_name {a name saved before the format is not deployed nor removed} -setup api_setup -body {
+  set id [new_stack]
+  $::tcldb::ds exec "update stacks set name = :n where id = :id" [dict create n {>pwned} id $id]
+  lmap a {deploy rm} {
+    lassign [api GET /api/docker/stack/$a/%3Epwned] st d
+    list $st [dict get $d data error] [string match "invalid stack name*" [lindex [dict get $d data messages] 0]] [file exists pwned]
+  }
+} -result {{200 true 1 0} {200 true 1 0}}
 
 test stack_with_apps {a stack with apps is not removed} -setup api_setup -body {
   set sid [new_stack]
@@ -120,6 +147,15 @@ test app_bad_version {versionTag: digits and one dot} -setup api_setup -body {
   lassign [api POST /api/aws/codebuild/app [app_json $sid x {,"versionTag":"v1"}]] st d
   list $st [dict keys [dict get $d errors]]
 } -result {422 version_tag}
+
+test app_formats {values that go to a shell and to the hosts of AWS} -setup api_setup -body {
+  set sid [new_stack]
+  lmap {k v f} {codeBase {x;id} code_base codeBase {$(id)} code_base awsRegion evil.example/x aws_region
+                awsAccountId 1;id aws_account_id awsEcrRepositoryName {r`id`} aws_ecr_repository_name} {
+    lassign [api POST /api/aws/codebuild/app [app_json $sid x [format {,"%s":"%s"} $k $v]]] st d
+    expr {$st == 422 && [dict keys [dict get $d errors]] eq $f}
+  }
+} -result {1 1 1 1 1}
 
 test app_clone {a copy with another alias} -setup api_setup -body {
   set sid [new_stack]
@@ -208,5 +244,21 @@ test totp_pair {pair: a secret; confirm with a wrong and a right code; login the
 } -cleanup {
   unset -nocomplain ::token
 } -result {1 false 422 200 401 401 true 200 422 current}
+
+test totp_lockout {wrong codes lock the username, as wrong passwords; no code (the first step) does not count} -body {
+  reset_database app_user
+  [::trails::auth::create_user lock@swarm.test secret-12345 admin {name T created_at 0}] destroy
+  set u [::trails::auth::find_user lock@swarm.test]
+  set secret [::trails::auth::totp::secret]
+  $u prop totp_secret $secret
+  $u save
+  $u destroy
+  set out {}
+  foreach code {"" "" "" "" "" "" 1 2 3 4 5} { lappend out [lindex [::trails::auth::login_user lock@swarm.test secret-12345 $code] 1] }
+  lappend out [lindex [::trails::auth::login_user lock@swarm.test secret-12345 [::trails::auth::totp::code $secret]] 1]
+} -cleanup {
+  ::trails::auth::account::succeeded lock@swarm.test
+  unset -nocomplain ::token
+} -result {otp otp otp otp otp otp otp otp otp otp otp locked}
 
 cleanupTests

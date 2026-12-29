@@ -41,7 +41,7 @@ sudo ./swarm-adm-<versão>/deploy/install.sh swarm-adm-<versão>.tar.gz
 A primeira execução:
 
 - cria o usuário `swarm-adm` (no grupo `docker`) e os diretórios;
-- gera `/etc/swarm-adm/swarm-adm.env` com um `AUTH_SECRET` novo;
+- gera `/etc/swarm-adm/swarm-adm.env` com um `AUTH_SECRET` e um `ENV_TOKEN` novos;
 - para, pedindo o `DB_PASSWORD`.
 
 Preencha o arquivo e rode de novo. Depois:
@@ -76,6 +76,19 @@ sudo ./swarm-adm-<versão>/deploy/install.sh swarm-adm-<versão>.tar.gz
 
 O instalador avisa quando a release traz uma chave nova no `env.example`
 que o `.env` não tem.
+
+**`/env*` agora pede um token.** Numa instalação que já existia, antes de
+atualizar:
+
+1. ponha `ENV_TOKEN=<saída de openssl rand -hex 32>` em
+   `/etc/swarm-adm/swarm-adm.env`;
+2. guarde o mesmo valor no Secrets Manager ou no Parameter Store e exponha-o
+   ao projeto do CodeBuild como `ENV_TOKEN`;
+3. nos buildspecs e scripts de deploy, troque o `curl .../env/APP` por
+   `curl -fsS -H "Authorization: Bearer $ENV_TOKEN" .../env/APP`. O header a
+   mais não atrapalha a versão antiga, então isso pode ser feito antes.
+
+O SPA, `/ws` e `/download/logs` pedem o papel `admin`.
 
 ## No dia a dia
 

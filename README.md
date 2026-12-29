@@ -126,6 +126,7 @@ variables:
 | `SECURE_COOKIE` | `false` | `true` behind HTTPS |
 | `BASE_URL` | `http://localhost:5151` | public address |
 | `API_TOKEN` | empty (off) | fixed token for scripts |
+| `ENV_TOKEN` | empty (off) | token of the buildspecs, only for `/env*` |
 | `DOCKER_SOCKET` | `/var/run/docker.sock` | |
 | `DOCKER_API_VERSION` | `v1.47` | |
 | `DOCKER_STACKS_DIR`, `DOCKER_LOGS_DIR` | `./var/stacks`, `./var/logs` | compose files of deploys, downloaded logs |
@@ -141,11 +142,14 @@ The permissions of the AWS user or role are in [docs/aws-iam.md](docs/aws-iam.md
   - The websocket uses the session cookie.
   - Users can turn on an authenticator (TOTP) on the *Authenticator* page.
     Once it is on, the login also asks for its code.
+- `/api/*`, the websocket and the log files need the role `admin`.
 - **Scripts** can use the fixed `API_TOKEN` (`Authorization: <token>`).
 - **The cloud4s API** (`/api/app/*`) accepts HTTP Basic or Bearer, for users
   with the role `admin`, `cli` or `api`.
-- **Public routes:** only `/healthcheck` and `/env*`, as in the
-  codebuild-app. The buildspecs call `/env*` during builds.
+- **`/env*`** takes `ENV_TOKEN`, or the credentials of `/api/app/*`. The
+  buildspecs call it during builds:
+  `curl -fsS -H "Authorization: Bearer $ENV_TOKEN" https://HOST/env/APP`.
+- **Public routes:** only `/healthcheck`.
 
 ## API
 
@@ -235,6 +239,5 @@ Full guide (Portuguese): [docs/instalacao.md](docs/instalacao.md).
 
 - Access to the Docker socket is root on the host. Treat the
   `swarm-adm` user, and the server, accordingly.
-- `/env*` is public, as it was in the codebuild-app. It shows the versions
-  and the build variables of the apps, so do not put secrets in build
-  variables.
+- Give the buildspecs `ENV_TOKEN` (from Secrets Manager or Parameter Store),
+  never `API_TOKEN`: that one can deploy stacks.

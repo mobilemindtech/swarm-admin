@@ -48,7 +48,8 @@ namespace eval ::api {
   proc not_found {what} { fail 404 "$what not found" }
 
   # Runs the body of a handler in the caller: validation errors give 422,
-  # a bad version 422, any other error 500 (with the message, logged)
+  # a bad version 422, any other error 500 (the detail only in the log, with
+  # the id of the request, which the answer has)
   proc guard {body} {
     try {
       uplevel 1 $body
@@ -65,8 +66,9 @@ namespace eval ::api {
     } trap {TFAST STATUS} {err opts} {
       fail [lindex [dict get $opts -errorcode] 2] $err
     } on error {err opts} {
-      ${::trails::app::log}::error "api [lindex [info level -1] 0]: [dict get $opts -errorinfo]"
-      fail 500 $err
+      set id [uplevel 1 {expr {[info exists req] ? [req get $req request_id] : ""}}]
+      ${::trails::app::log}::error "api [lindex [info level -1] 0] ($id): [dict get $opts -errorinfo]"
+      fail 500 "internal error ($id)"
     }
   }
 
@@ -144,6 +146,8 @@ namespace eval ::api {
     if {[req get $req user] eq ""} {
       return [resp header [fail 401 Unauthorized] WWW-Authenticate Bearer]
     }
+    # the roles of the route, here for the 403 in JSON
+    if {![::trails::auth::check $req {admin api}]} { return [fail 403 Forbidden] }
     return $req
   }
 

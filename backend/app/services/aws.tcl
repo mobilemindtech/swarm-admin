@@ -314,6 +314,10 @@ namespace eval ::aws {
   # ---- JSON 1.1 (CodeBuild, CloudWatch Logs, ECR)
 
   proc json_call {service target region body} {
+    # the region is part of the host: another one would get a signed request
+    if {![regexp {^[a-z]+(-[a-z]+)+-[0-9]+$} $region]} {
+      Error 0 Region "invalid region \"$region\""
+    }
     set host "$service.$region.amazonaws.com"
     set headers [dict create content-type application/x-amz-json-1.1 x-amz-target $target]
     set headers [sign POST $host / {} $headers $body $region $service [credentials]]

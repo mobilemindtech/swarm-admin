@@ -138,6 +138,28 @@ test docker_formats {image and ports as the CLI} -body {
     [$d ports {Ports {{Protocol tcp TargetPort 80 PublishedPort 8080} {Protocol udp TargetPort 53}}}]
 } -result {loja-repo:1.09 nginx:latest {*:8080->80/tcp, 53/udp}}
 
+test docker_summary {node, err and states of a service from its tasks} -body {
+  set d [::trails::di::get DockerService]
+  set task {{id slot node desired state {err ""}} {
+    dict create ID $id Slot $slot NodeID $node DesiredState $desired Status [dict create State $state Err $err]
+  }}
+  set nodes {n1 host1 n2 host2}
+  set out {}
+  foreach tasks [list \
+    {} \
+    [list [apply $task a 1 n1 running running] [apply $task b 2 n2 running running] [apply $task c 1 n1 shutdown failed old]] \
+    [list [apply $task a 1 n1 running running] [apply $task b 2 n2 ready ready] [apply $task c 2 n2 shutdown failed boom]] \
+    [list [apply $task a 1 n1 shutdown shutdown]]] {
+    set r [$d summary [$d task_rows web $tasks $nodes]]
+    lappend out [lmap k {node err desiredState currentState} { dict get $r $k }]
+  }
+  set out
+} -result {{- {} - -} {{host1, host2} {} Running Running} {{host1, host2} boom Ready Ready} {host1 {} Shutdown Shutdown}}
+
+test aws_region {json_call refuses a region that changes the host} -body {
+  list [catch {::aws::json_call codebuild X.Y evil.example/x {}}  err opts] [lrange [dict get $opts -errorcode] 0 2]
+} -result {1 {AWS 0 Region}}
+
 test compose {the versions of the apps in the compose} -setup setup_db -body {
   set s [::domain::Stack find {id = :id} [dict create id $::stack]]
   set c [[::trails::di::get DockerService] compose $s]
@@ -154,7 +176,7 @@ test dockerd_services {GET /services in the shape of Service} -constraints docke
     set ok [string match {DOCKER 503} [lrange $::errorCode 0 1]]
   } else {
     foreach r $rows {
-      if {[lsort [dict keys $r]] ne {id image name ports replicas}} { set ok 0 }
+      if {[lsort [dict keys $r]] ne {currentState desiredState err id image name node ports replicas}} { set ok 0 }
     }
   }
   set ok

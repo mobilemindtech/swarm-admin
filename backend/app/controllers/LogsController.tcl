@@ -11,14 +11,14 @@ namespace eval ::controllers {
   #   -> {msgType: awsLogsStreamStop}
   #   <- {msgType: log|info|error|stopped, msg: text}
   #
-  # Only users of a session (the cookie trails_session goes with the
+  # Only admins with a session (the cookie trails_session goes with the
   # upgrade); origin_check refuses upgrades of other sites. One stream for
   # each connection: a start stops the previous.
   oo::class create LogsController {
     Controller {
       route-path /ws
       websocket true
-      roles {websocket *}
+      roles {websocket admin}
       inject {AppBuildService}
     }
 

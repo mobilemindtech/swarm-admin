@@ -27,11 +27,15 @@ web:
     extensions: .css,.js,.png,.jpg,.gif,.ico,.woff,.woff2,.ttf,.eot,.map
 
   # middlewares of tfast (::tfast::middleware)
-  # the SPA loads bootstrap, jquery, popper, font-awesome and google charts
-  # from CDNs; google charts and bootstrap need inline styles
+  # nothing from outside: the libraries of the page are in
+  # public/assets/vendor. Bootstrap and the SPA need inline styles. The page
+  # of stats (off in the SPA) uses Google Charts, which Google does not let
+  # others host: to turn it on, put https://www.gstatic.com/charts/loader.js
+  # back in index.html and https://www.gstatic.com/charts/ in script-src and
+  # style-src
   middlewares:
     - request_id
-    - "security_headers csp {default-src 'self'; script-src 'self' https://maxcdn.bootstrapcdn.com https://code.jquery.com https://cdnjs.cloudflare.com https://use.fontawesome.com https://www.gstatic.com; style-src 'self' 'unsafe-inline' https://maxcdn.bootstrapcdn.com https://use.fontawesome.com https://www.gstatic.com; font-src 'self' data: https://use.fontawesome.com https://maxcdn.bootstrapcdn.com; img-src 'self' data:; connect-src 'self'; frame-ancestors 'none'; form-action 'self'; base-uri 'self'}"
+    - "security_headers csp {default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data:; connect-src 'self'; frame-ancestors 'none'; form-action 'self'; base-uri 'self'}"
     - origin_check
     - etag
 
@@ -50,12 +54,13 @@ web:
     - {path: "/stats/*", handler: Index.index}
 
     # the API of the codebuild-app (app/handlers/compat.tcl), for cloud4s
-    # and the buildspecs: /healthcheck and /env* public, /api/app/* with
-    # Basic auth (a user with role admin or cli), Bearer or the fixed token
+    # and the buildspecs: /healthcheck public, /env* with swarm.env_token
+    # (or what /api/app/* takes), /api/app/* with Basic auth (a user with
+    # role admin or cli), Bearer or the fixed token
     - {path: /healthcheck, handler: ::compat::healthcheck}
-    - {path: /env, handler: ::compat::env_all}
-    - {path: "/env/:app_name", handler: ::compat::env_app}
-    - {path: "/env/:app_name/:field", handler: ::compat::env_field}
+    - {path: /env, handler: ::compat::env_all, enter: [::compat::env_auth]}
+    - {path: "/env/:app_name", handler: ::compat::env_app, enter: [::compat::env_auth]}
+    - {path: "/env/:app_name/:field", handler: ::compat::env_field, enter: [::compat::env_auth]}
     - path: /api/app
       enter: [::compat::auth]
       csrf: false
@@ -68,11 +73,12 @@ web:
         - {path: /update/alias, methods: post, handler: ::compat::update_alias}
         - {path: /update/codebuild-project-name, methods: post, handler: ::compat::update_project_name}
 
-    # the JSON API of the SPA (app/handlers): any user of the session or of
-    # Bearer, or the fixed token of scripts (swarm.api_token); the errors
-    # (401, 403, 404...) in the JSON of the SPA
+    # the JSON API of the SPA (app/handlers): users with role admin (Bearer),
+    # or the fixed token of scripts (swarm.api_token, role api). Never "*": a
+    # stack deploy is root on the host, and the users of the role cli are only
+    # for /api/app/*. The errors (401, 403, 404...) in the JSON of the SPA
     - path: /api
-      roles: "*"
+      roles: [admin, api]
       enter: [::api::token]
       leave: [::api::json_errors]
       routes:
@@ -119,7 +125,7 @@ web:
         - {path: "/docker/stack/rm/:name", handler: ::api::docker::stack_rm}
 
     # the file of /api/docker/service/logs/get (a link of the SPA: the cookie)
-    - {path: "/download/logs/:file", roles: "*", handler: ::api::docker::download_log}
+    - {path: "/download/logs/:file", roles: admin, handler: ::api::docker::download_log}
 
 i18n:
   default: pt-BR
@@ -176,10 +182,14 @@ auth:
 
 # Settings of the application (::swarm::cfg)
 swarm:
-  # dev: the script of pagereload4s on the page of the SPA (sbt pagereloadStart)
+  # dev: the script of pagereload4s on the page of the SPA (sbt pagereloadStart).
+  # No default here: in prod the page would run a script of the visitor's machine
   livereload: ${LIVERELOAD}
   # fixed token for scripts (Authorization: <token>, as the old backend); empty: off
   api_token: ${API_TOKEN}
+  # token of the buildspecs, only for GET /env*; empty: /env* takes only the
+  # credentials of /api/app/*
+  env_token: ${ENV_TOKEN}
   docker:
     socket: ${DOCKER_SOCKET:-/var/run/docker.sock}
     api_version: ${DOCKER_API_VERSION:-v1.47}
